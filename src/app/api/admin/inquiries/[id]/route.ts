@@ -1,0 +1,7 @@
+import { randomUUID } from "node:crypto";
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { auth } from "@/auth";
+import { createClient } from "@/lib/supabase/server";
+const schema=z.object({status:z.enum(["NEW","IN_PROGRESS","RESPONDED","CLOSED"]),note:z.string().max(4000).optional()});
+export async function PATCH(request:Request,{params}:{params:Promise<{id:string}>}){const session=await auth();if(session?.user.role!=="ADMIN")return NextResponse.json({error:"Forbidden"},{status:403});const body=schema.safeParse(await request.json().catch(()=>null));if(!body.success)return NextResponse.json({error:"Invalid inquiry update"},{status:400});const {id}=await params;const supabase=await createClient();const{data:inquiry,error}=await supabase.from("Inquiry").update({status:body.data.status}).eq("id",id).select("id,status").maybeSingle();if(error){console.error("Could not update inquiry",error.message);return NextResponse.json({error:"Could not update inquiry."},{status:500});}if(!inquiry)return NextResponse.json({error:"Inquiry not found."},{status:404});if(body.data.note?.trim()){const{error:noteError}=await supabase.from("InquiryNote").insert({id:randomUUID(),inquiryId:id,authorId:session.user.id,note:body.data.note.trim()});if(noteError){console.error("Could not save inquiry note",noteError.message);return NextResponse.json({error:"Inquiry status changed, but the note could not be saved."},{status:500});}}return NextResponse.json({id:inquiry.id,status:inquiry.status});}

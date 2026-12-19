@@ -1,0 +1,3 @@
+import Link from "next/link";
+import { Clock3, ShieldCheck } from "lucide-react";
+export default function CheckoutSuccess(){return <section className="wrap checkout-success"><ShieldCheck/><span className="eyebrow">CHECKOUT RETURN</span><h1>We’re verifying your payment.</h1><p>This page does not confirm payment. Your order status changes only after the server verifies a signed payment notification. Check your account for the resulting status or contact sales if you need help.</p><div><Clock3 size={16}/> If you need help, contact wholesale support with your order reference.</div><Link className="button button-primary" href="/shop">Back to the catalog</Link></section>;}

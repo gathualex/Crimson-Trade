@@ -1,0 +1,6 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { auth } from "@/auth";
+import { createClient } from "@/lib/supabase/server";
+const schema=z.object({name:z.string().min(2).max(120).optional(),description:z.string().min(4).max(500).optional(),priceCents:z.number().int().nonnegative().nullable().optional(),active:z.boolean().optional()});
+export async function PATCH(request:Request,{params}:{params:Promise<{id:string}>}){const session=await auth();if(session?.user.role!=="ADMIN")return NextResponse.json({error:"Forbidden"},{status:403});const parsed=schema.safeParse(await request.json().catch(()=>null));if(!parsed.success)return NextResponse.json({error:"Invalid shipping method"},{status:400});const {id}=await params;const {priceCents,...data}=parsed.data;const supabase=await createClient();const{data:method,error}=await supabase.from("ShippingMethod").update({...data,...(priceCents===undefined?{}:{price:priceCents===null?null:priceCents/100})}).eq("id",id).select("id").maybeSingle();if(error){console.error("Could not update shipping method",error.message);return NextResponse.json({error:"Could not update shipping method."},{status:409});}if(!method)return NextResponse.json({error:"Shipping method not found."},{status:404});return NextResponse.json({id:method.id,updated:true});}

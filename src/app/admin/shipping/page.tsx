@@ -1,0 +1,6 @@
+import Link from "next/link";
+import { auth } from "@/auth";
+import { createClient } from "@/lib/supabase/server";
+import { AdminShippingManager } from "@/components/admin-shipping-manager";
+export const instant=false;
+export default async function AdminShipping(){const session=await auth();if(session?.user.role!=="ADMIN")return <section className="wrap admin-page"><h1>Administrator access required</h1><Link href="/my-account">Sign in →</Link></section>;const supabase=await createClient();const{data:methods,error}=await supabase.from("ShippingMethod").select("id,name,description,price,active").order("name");if(error)throw new Error(`Could not load shipping methods: ${error.message}`);return <section className="wrap admin-page"><div className="admin-heading"><div><span className="eyebrow">ADMINISTRATION / FULFILLMENT</span><h1>Shipping methods</h1><p>Configured flat rates can be offered at checkout. Quote-only methods require a manual quote.</p></div><Link className="button button-outline" href="/admin">← Dashboard</Link></div><AdminShippingManager methods={methods.map(method=>({id:method.id,name:method.name,description:method.description,price:method.price===null?null:Number(method.price),active:method.active}))}/></section>;}

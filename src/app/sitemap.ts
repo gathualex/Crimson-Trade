@@ -1,0 +1,3 @@
+import type { MetadataRoute } from "next";
+import { getStoreCategories,getStoreProducts } from "@/lib/store-catalog";
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> { const base=process.env.NEXT_PUBLIC_SITE_URL||"http://localhost:3000";const [categories,products]=await Promise.all([getStoreCategories(),getStoreProducts()]);return [{url:base,priority:1},{url:`${base}/shop`,priority:.9},{url:`${base}/product-categories`,priority:.8},{url:`${base}/shipping`,priority:.5},{url:`${base}/contact-us`,priority:.6},...categories.map(c=>({url:`${base}/product-categories/${c.slug}`,priority:.7})),...products.map(p=>({url:`${base}/product/${p.slug}`,priority:.7}))]; }
