@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { normalizeCompanyName } from "../src/lib/brand";
 import { calculateOrderTotals } from "../src/lib/commerce";
 import { isProductReviewSchemaMissing } from "../src/lib/product-reviews";
 import { allowRequest } from "../src/lib/rate-limit";
@@ -9,6 +10,15 @@ describe("product review schema detection", () => {
     expect(isProductReviewSchemaMissing({ code: "42P01" })).toBe(true);
     expect(isProductReviewSchemaMissing({ code: "PGRST204" })).toBe(false);
     expect(isProductReviewSchemaMissing(null)).toBe(false);
+  });
+});
+
+describe("website brand normalization", () => {
+  it("uses the new brand for missing or legacy values and keeps custom names", () => {
+    expect(normalizeCompanyName(undefined)).toBe("CrimsonTrendz");
+    expect(normalizeCompanyName("Crimson Trade")).toBe("CrimsonTrendz");
+    expect(normalizeCompanyName("  Crimson Trade  ")).toBe("CrimsonTrendz");
+    expect(normalizeCompanyName("Custom Wholesale Co")).toBe("Custom Wholesale Co");
   });
 });
 

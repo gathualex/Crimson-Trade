@@ -1,6 +1,6 @@
-# Crimson Trade
+# CrimsonTrendz
 
-Crimson Trade is a TypeScript wholesale storefront built with the Next.js App Router, React, Tailwind CSS, Supabase Auth, Supabase Postgres and the Supabase JavaScript client. It has original brand styling and custom SVG catalog art; no reference-site code, logos, photography or protected copy are used.
+CrimsonTrendz is a TypeScript wholesale storefront built with the Next.js App Router, React, Tailwind CSS, Supabase Auth, Supabase Postgres and the Supabase JavaScript client. It has original brand styling and custom SVG catalog art; no reference-site code, logos, photography or protected copy are used.
 
 ## Included
 
@@ -43,6 +43,8 @@ If Supabase reports that `public.WebsiteSettings` is missing, first check whethe
 For an existing database where registration fails with `duplicate key value violates unique constraint "User_email_key"`, run [`supabase/fix-auth-user-email-conflict.sql`](./supabase/fix-auth-user-email-conflict.sql) in the SQL Editor. It updates the auth trigger to link verified Supabase identities to existing customer rows without replacing their role. Do not rerun the full setup script for this issue.
 
 For an existing database, run [`supabase/product-reviews.sql`](./supabase/product-reviews.sql) once to add customer reviews, moderation policies, and account-visible inquiry matching. Approved reviews appear on product pages. New databases already get these objects from `setup.sql`.
+
+For an existing database, run [`supabase/rename-brand.sql`](./supabase/rename-brand.sql) to change the default website name from Crimson Trade to CrimsonTrendz.
 
 The optional `db:seed` command uses `SUPABASE_SECRET_KEY`; the setup SQL already inserts the sample catalog. Keep any Supabase secret key server-only and never use a `NEXT_PUBLIC_` prefix.
 

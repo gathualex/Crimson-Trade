@@ -70,7 +70,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             <Image src={product.image} width={700} height={460} alt={product.title} priority />
             <span className="product-tag">{product.category}</span>
           </div>
-          <div className="image-caption">CRIMSON TRADE / WHOLESALE CATALOG</div>
+          <div className="image-caption">CRIMSONTRENDZ / WHOLESALE CATALOG</div>
         </div>
         <div className="product-summary">
           <span className="eyebrow">{product.lot} · {product.quantity}</span>

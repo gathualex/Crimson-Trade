@@ -13,7 +13,7 @@ export default async function AdminPage() {
       <>
         <section className="page-hero compact-hero">
           <div className="wrap">
-            <span className="eyebrow light-eyebrow">CRIMSON TRADE ADMIN</span>
+            <span className="eyebrow light-eyebrow">CRIMSONTRENDZ ADMIN</span>
             <h1>Operations dashboard.</h1>
             <p>Administrator sign-in is required to manage the wholesale platform.</p>
           </div>

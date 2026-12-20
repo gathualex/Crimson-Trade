@@ -49,7 +49,7 @@ export default async function Home() {
       <section className="home-benefits-section">
         <div className="wrap">
           <div className="home-section-heading">
-            <span className="eyebrow">WHY CRIMSON TRADE</span>
+            <span className="eyebrow">WHY CRIMSONTRENDZ</span>
             <h2>Wholesale supply built for volume.</h2>
             <p>Clear order options and real support from first inquiry to delivery.</p>
           </div>
@@ -87,7 +87,7 @@ export default async function Home() {
               height={1088}
               alt="Palletized minoxidil cases beside a loaded delivery truck"
             />
-            <span>CRIMSON TRADE · WHOLESALE</span>
+            <span>CRIMSONTRENDZ · WHOLESALE</span>
           </div>
           <div className="home-inventory-copy">
             <span className="eyebrow">DISTRIBUTION</span>

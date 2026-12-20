@@ -262,7 +262,7 @@ CREATE TABLE "InquiryNote" (
 -- CreateTable
 CREATE TABLE "WebsiteSettings" (
     "id" TEXT NOT NULL DEFAULT 'default',
-    "companyName" TEXT NOT NULL DEFAULT 'Crimson Trade',
+    "companyName" TEXT NOT NULL DEFAULT 'CrimsonTrendz',
     "logoUrl" TEXT,
     "businessAddress" JSONB,
     "email" TEXT,
@@ -1239,7 +1239,7 @@ BEGIN
       lower(replace(catalog_row.lot_number, ' ', '-')),
       catalog_row.category_name || ' — ' || catalog_row.lot_number,
       catalog_row.lot_number,
-      'Sample catalog entry. Confirm actual specifications, pricing and inventory with the Crimson Trade team before purchase.',
+      'Sample catalog entry. Confirm actual specifications, pricing and inventory with the CrimsonTrendz team before purchase.',
       catalog_row.case_count || ' ' || unit_kind || CASE WHEN catalog_row.case_count = 1 THEN '' ELSE 's' END,
       NULL,
       category_id,
@@ -1271,7 +1271,7 @@ END
 $$;
 
 INSERT INTO public."WebsiteSettings" (id, "companyName", currency, "updatedAt")
-VALUES ('default', 'Crimson Trade', 'USD', NOW())
+VALUES ('default', 'CrimsonTrendz', 'USD', NOW())
 ON CONFLICT (id) DO NOTHING;
 
 NOTIFY pgrst, 'reload schema';

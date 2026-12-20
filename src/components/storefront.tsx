@@ -59,7 +59,7 @@ export function Header({companyName,whatsappNumber="254717779147"}:{companyName:
     </div></header>
     <div className="business-strip">
       <div className="wrap business-strip-inner">
-        <strong>CRIMSON TRADE</strong>
+        <strong>CRIMSONTRENDZ</strong>
         <a href={`https://wa.me/${whatsappNumber.replace(/\D/g,"")}`} target="_blank" rel="noreferrer">
           <span className="business-strip-dot" aria-hidden="true" />
           WhatsApp Business: {formatWhatsAppNumber(whatsappNumber)}
@@ -78,7 +78,7 @@ export function Footer({settings,year}:{settings:PublicSiteSettings;year:number}
           <span>{settings.companyName.toUpperCase().split(" ")[0]} <b>{settings.companyName.toUpperCase().split(" ").slice(1).join(" ")}</b><small>WHOLESALE DISTRIBUTION</small></span>
         </Link>
         <p>Wholesale supply for qualified retail and business customers.</p>
-        <strong className="footer-company-name">CRIMSON TRADE</strong>
+        <strong className="footer-company-name">CRIMSONTRENDZ</strong>
       </div>
       <div className="footer-link-column">
         <h4>Shop</h4>
@@ -213,7 +213,7 @@ export function HelpButton({number,message}:{number:string;message:string}) {
 
   return <div className={`help-widget${open?" help-open":""}`} onKeyDown={(event)=>{if(event.key==="Escape")setOpen(false)}}>
     {open&&<section id="help-options-panel" className="help-panel" role="dialog" aria-label="Help and support options">
-      <div className="help-panel-heading"><div><span className="eyebrow">CRIMSON TRADE SUPPORT</span><h2>How can we help?</h2><p>Choose an option below.</p></div><button type="button" onClick={()=>setOpen(false)} aria-label="Close help options"><X size={18}/></button></div>
+      <div className="help-panel-heading"><div><span className="eyebrow">CRIMSONTRENDZ SUPPORT</span><h2>How can we help?</h2><p>Choose an option below.</p></div><button type="button" onClick={()=>setOpen(false)} aria-label="Close help options"><X size={18}/></button></div>
       <div className="help-options">{options.map((option)=>{
         const content=<>{option.icon}<span><b>{option.title}</b><small>{option.description}</small></span><ArrowRight size={15} className="help-option-arrow"/></>;
         return option.href.startsWith("http")

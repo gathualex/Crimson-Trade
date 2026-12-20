@@ -7,9 +7,9 @@ import { LanguageSwitcher } from "@/components/language-switcher";
 import { getPublicSiteSettings } from "@/lib/site-settings";
 
 export const metadata: Metadata = {
-  title: { default: "Crimson Trade | Wholesale Distribution", template: "%s | Crimson Trade" },
+  title: { default: "CrimsonTrendz | Wholesale Distribution", template: "%s | CrimsonTrendz" },
   description: "Wholesale product supply with clear communication, flexible order volumes and dependable fulfillment.",
-  openGraph: { title: "Crimson Trade — Wholesale Distribution", description: "Wholesale supply, thoughtfully delivered.", type: "website" },
+  openGraph: { title: "CrimsonTrendz — Wholesale Distribution", description: "Wholesale supply, thoughtfully delivered.", type: "website" },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

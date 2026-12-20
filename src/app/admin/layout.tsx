@@ -11,7 +11,7 @@ export default async function AdminLayout({ children }: Readonly<{ children: Rea
       <aside className="admin-sidebar">
         <Link className="admin-brand" href="/admin">
           <span className="admin-brand-mark">C</span>
-          <span>CRIMSON TRADE<small>OPERATIONS</small></span>
+          <span>CRIMSONTRENDZ<small>OPERATIONS</small></span>
         </Link>
         <AdminNavigation />
         <div className="admin-sidebar-account">

@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { brandName, normalizeCompanyName } from "@/lib/brand";
 
 export type PublicSiteSettings = {
   companyName: string;
@@ -9,7 +10,7 @@ export type PublicSiteSettings = {
 };
 
 const defaults: PublicSiteSettings = {
-  companyName: "Crimson Trade",
+  companyName: brandName,
   email: "sales@crimsontrade.com",
   phone: "",
   whatsappNumber: "254717779147",
@@ -33,7 +34,7 @@ export async function getPublicSiteSettings(): Promise<PublicSiteSettings> {
   if (!settings) return defaults;
 
   return {
-    companyName: settings.companyName || defaults.companyName,
+    companyName: normalizeCompanyName(settings.companyName),
     email: settings.email || defaults.email,
     phone: settings.phone || defaults.phone,
     whatsappNumber: settings.whatsappNumber || defaults.whatsappNumber,
