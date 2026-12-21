@@ -839,3 +839,22 @@ body:has(.account-page),
 @media(max-width:1050px){.admin-console{grid-template-columns:210px minmax(0,1fr)}.admin-workspace .admin-page{width:min(100% - 40px,1320px)}.admin-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:760px){.customer-dashboard-layout{grid-template-columns:1fr;padding-top:25px;padding-bottom:48px}.customer-account-sidebar{position:static}.admin-console{grid-template-columns:1fr}.admin-sidebar{position:static;min-height:0;gap:12px;padding:14px 18px;border-right:0;border-bottom:1px solid #2b303a}.admin-brand{display:none}.admin-navigation{display:flex;overflow-x:auto;gap:16px;padding-bottom:2px}.admin-navigation-group{display:flex;align-items:center;gap:5px}.admin-navigation-label{display:none}.admin-navigation-link{flex:none;min-height:36px;padding:0 9px;font-size:10px}.admin-sidebar-account{display:none}.admin-workspace-topbar{min-height:48px;padding-inline:20px}.admin-topbar-actions{gap:10px}.admin-topbar-actions span{display:none}.admin-workspace .admin-page{width:calc(100% - 36px);padding-top:25px}.admin-dashboard-grid{grid-template-columns:1fr}.admin-workspace .admin-heading{align-items:flex-start}.public-review-list{grid-template-columns:1fr}}
 @media(max-width:520px){.admin-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-metrics article{padding:13px}.admin-metrics article b{font-size:20px}.admin-workspace-topbar{font-size:8px}.admin-workspace .admin-heading h1{font-size:29px}.admin-review-card{padding:15px}.admin-review-footer{display:grid}.account-activity-card{padding:19px}.account-activity-meta{gap:7px}.account-status{font-size:8px}.product-reviews-section{padding-top:38px}.product-reviews-section .section-heading{gap:12px}.product-reviews-section .section-heading h2{font-size:25px}.product-reviews-section .section-heading>.text-link{white-space:nowrap;font-size:9px}}
+.shipping-carriers,.shipping-options{margin-top:54px}
+.shipping-section-heading{max-width:760px;margin-bottom:20px}
+.shipping-section-heading h2{font:400 29px/1.15 Georgia,serif;letter-spacing:-.03em;margin:8px 0}
+.shipping-section-heading p{max-width:690px;color:var(--muted);font-size:12px;line-height:1.75;margin:0}
+.shipping-carrier-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.shipping-carrier-card{display:flex;align-items:center;gap:15px;min-height:112px;padding:19px;border:1px solid var(--line);border-radius:var(--material-radius-panel);background:var(--surface);transition:transform .2s ease,box-shadow .2s ease}
+.shipping-carrier-card:hover{transform:translateY(-2px);box-shadow:var(--material-elevation-2)}
+.shipping-carrier-icon{display:grid;place-items:center;width:52px;height:52px;flex:none;border-radius:var(--material-radius-control);background:var(--cream);color:var(--red)}
+.shipping-carrier-icon svg{width:25px;height:25px;stroke-width:1.7}
+.shipping-carrier-card .eyebrow{font-size:8px}
+.shipping-carrier-card h3{font:400 22px Georgia,serif;margin:3px 0 0}
+.shipping-options{margin-bottom:56px}
+.shipping-process .shipping-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:none;margin:20px 0 26px;padding:0;list-style:none}
+.shipping-steps li{display:flex;gap:13px;min-height:115px;padding:18px;border:1px solid var(--line);border-radius:var(--material-radius-panel);background:var(--surface)}
+.shipping-step-number{color:var(--red);font:20px Georgia,serif}
+.shipping-steps li b{display:block;color:var(--ink);font-size:11px;line-height:1.5}
+.shipping-steps li p{font-size:10px;line-height:1.6;margin:5px 0 0;color:var(--muted)}
+@media(max-width:850px){.shipping-carrier-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.shipping-process .shipping-steps{grid-template-columns:1fr}}
+@media(max-width:650px){.shipping-carriers,.shipping-options{margin-top:38px}.shipping-section-heading h2{font-size:25px}.shipping-carrier-grid{grid-template-columns:1fr;gap:10px}.shipping-carrier-card{min-height:88px;padding:14px}.shipping-carrier-icon{width:46px;height:46px}.shipping-options{margin-bottom:42px}.shipping-process .shipping-steps{gap:9px}.shipping-steps li{min-height:0;padding:15px}}

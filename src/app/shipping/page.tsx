@@ -1,3 +1,105 @@
 import Link from "next/link";
-import { ArrowRight, Box, Boxes, Truck } from "lucide-react";
-export default function ShippingPage(){return <><section className="page-hero"><div className="wrap"><span className="eyebrow light-eyebrow">SHIPPING & FULFILLMENT</span><h1>Delivery that fits<br/>your order.</h1><p>Order size, destination and handling needs shape the right shipping plan.</p></div></section><section className="wrap shipping-page"><div className="shipping-intro"><span className="eyebrow">BUILT AROUND YOUR VOLUME</span><h2>We’ll plan the details<br/>with you.</h2><p>Shipping options and costs are confirmed during the quote process. We do not publish fixed rates because freight depends on destination, dimensions and carrier availability.</p></div><div className="shipping-methods"><article><Box/><span className="eyebrow">SMALLER ORDERS</span><h3>Parcel shipping</h3><p>Carrier and service level selected based on order size and destination.</p></article><article><Boxes/><span className="eyebrow">LARGER VOLUMES</span><h3>Freight & LTL</h3><p>Less-than-truckload options for shipments that need freight handling.</p></article><article><Truck/><span className="eyebrow">PALLET SHIPMENTS</span><h3>Pallet delivery</h3><p>Coordinate receiving access, unloading capability and delivery windows in advance.</p></article></div><div className="shipping-process"><h2>How delivery works</h2><ol><li><b>Share the destination.</b> Include delivery address and any access restrictions.</li><li><b>Review the quote.</b> We confirm carrier options, estimated transit and shipping cost.</li><li><b>Track your shipment.</b> Tracking or freight details are shared once dispatched.</li></ol><Link className="button button-primary" href="/contact-us">Ask about shipping <ArrowRight size={16}/></Link></div></section></>;}
+import { ArrowRight, Box, Boxes, MapPin, PackageCheck, Truck } from "lucide-react";
+
+export default function ShippingPage() {
+  return (
+    <>
+      <section className="page-hero">
+        <div className="wrap">
+          <span className="eyebrow light-eyebrow">SHIPPING & FULFILLMENT</span>
+          <h1>Delivery that fits<br />your order.</h1>
+          <p>UPS, FedEx, and NEX shipping options, matched to your order and destination.</p>
+        </div>
+      </section>
+
+      <div className="wrap shipping-page">
+        <section className="shipping-intro" aria-labelledby="shipping-intro-heading">
+          <span className="eyebrow">BUILT AROUND YOUR VOLUME</span>
+          <h2 id="shipping-intro-heading">We’ll plan the details<br />with you.</h2>
+          <p>
+            Shipping options and costs are confirmed during the quote process. We do not publish fixed rates
+            because destination, shipment dimensions, and carrier availability affect each order.
+          </p>
+        </section>
+
+        <section className="shipping-carriers" aria-labelledby="shipping-carriers-heading">
+          <div className="shipping-section-heading">
+            <div>
+              <span className="eyebrow">OUR SHIPPING CARRIERS</span>
+              <h2 id="shipping-carriers-heading">Carriers we work with</h2>
+              <p>
+                We ship using UPS, FedEx, and NEX. Your quote confirms the available carrier, service,
+                estimated transit, and cost for your delivery address.
+              </p>
+            </div>
+          </div>
+          <div className="shipping-carrier-grid">
+            <article className="shipping-carrier-card">
+              <span className="shipping-carrier-icon" aria-hidden="true"><PackageCheck /></span>
+              <div><span className="eyebrow">CARRIER</span><h3>UPS</h3></div>
+            </article>
+            <article className="shipping-carrier-card">
+              <span className="shipping-carrier-icon" aria-hidden="true"><Truck /></span>
+              <div><span className="eyebrow">CARRIER</span><h3>FedEx</h3></div>
+            </article>
+            <article className="shipping-carrier-card">
+              <span className="shipping-carrier-icon" aria-hidden="true"><MapPin /></span>
+              <div><span className="eyebrow">CARRIER</span><h3>NEX</h3></div>
+            </article>
+          </div>
+        </section>
+
+        <section className="shipping-options" aria-labelledby="shipping-options-heading">
+          <div className="shipping-section-heading">
+            <div>
+              <span className="eyebrow">DELIVERY OPTIONS</span>
+              <h2 id="shipping-options-heading">Choose what fits your shipment</h2>
+              <p>We’ll help match the delivery type to your order size and receiving location.</p>
+            </div>
+          </div>
+          <div className="shipping-methods">
+            <article>
+              <Box aria-hidden="true" />
+              <span className="eyebrow">SMALLER ORDERS</span>
+              <h3>Parcel shipping</h3>
+              <p>Carrier and service level selected based on order size and destination.</p>
+            </article>
+            <article>
+              <Boxes aria-hidden="true" />
+              <span className="eyebrow">LARGER VOLUMES</span>
+              <h3>Freight &amp; LTL</h3>
+              <p>Less-than-truckload options for shipments that need freight handling.</p>
+            </article>
+            <article>
+              <Truck aria-hidden="true" />
+              <span className="eyebrow">PALLET SHIPMENTS</span>
+              <h3>Pallet delivery</h3>
+              <p>Coordinate receiving access, unloading capability, and delivery windows in advance.</p>
+            </article>
+          </div>
+        </section>
+
+        <section className="shipping-process" aria-labelledby="shipping-process-heading">
+          <h2 id="shipping-process-heading">From quote to delivery</h2>
+          <ol className="shipping-steps">
+            <li>
+              <span className="shipping-step-number">01</span>
+              <div><b>Share your destination</b><p>Send the delivery address and any access or receiving restrictions.</p></div>
+            </li>
+            <li>
+              <span className="shipping-step-number">02</span>
+              <div><b>Review your shipping quote</b><p>We confirm the carrier, service, estimated transit, and shipping cost.</p></div>
+            </li>
+            <li>
+              <span className="shipping-step-number">03</span>
+              <div><b>Track your shipment</b><p>Tracking or freight details are shared once your order is dispatched.</p></div>
+            </li>
+          </ol>
+          <Link className="button button-primary" href="/contact-us">
+            Request a shipping quote <ArrowRight size={16} />
+          </Link>
+        </section>
+      </div>
+    </>
+  );
+}
