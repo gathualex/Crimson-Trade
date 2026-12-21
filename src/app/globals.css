@@ -270,6 +270,11 @@ h1,h2,h3,h4,h5,h6{font-family:Roboto,"Segoe UI",system-ui,-apple-system,Arial,sa
 .product-card{border-radius:var(--material-radius-card);overflow:hidden;box-shadow:var(--material-elevation-1)}
 .product-image{border-radius:var(--material-radius-card) var(--material-radius-card) 0 0}
 .product-tag{border-radius:999px}
+.shop-lot-image{position:relative}
+.complimentary-pipette-overlay{position:absolute;z-index:2;top:12px;right:12px;width:78px;height:78px;padding:6px;display:grid;grid-template-rows:1fr auto;place-items:center;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 4px 14px #0002}
+.complimentary-pipette-overlay img{width:52px;height:50px;padding:0;object-fit:contain;transition:none}
+.product-card:hover .product-image .complimentary-pipette-overlay img{transform:none}
+.complimentary-pipette-overlay span{font-size:8px;line-height:1;text-transform:uppercase;letter-spacing:.06em;font-weight:700;color:var(--red)}
 .image-arrow{border-radius:50%;box-shadow:var(--material-elevation-1)}
 .home-lots-section .product-card{background:var(--surface)}
 .home-category-links a{border-radius:999px;padding:8px 12px;transition:background .18s ease}
@@ -513,8 +518,8 @@ img{max-width:100%}
 .shop-product-group .product-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:20px}
 .shop-lot-card{min-width:0;display:flex;flex-direction:column;overflow:hidden;background:var(--surface);border:1px solid var(--line);border-radius:var(--material-radius-card);box-shadow:var(--material-elevation-1)}
 .shop-lot-image{display:block;aspect-ratio:4/3;overflow:hidden;background:var(--surface-raised)}
-.shop-lot-image img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .3s ease}
-.shop-lot-image:hover img{transform:scale(1.025)}
+.shop-lot-image>img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .3s ease}
+.shop-lot-image:hover>img{transform:scale(1.025)}
 .shop-lot-info{flex:1;display:flex;flex-direction:column;padding:20px 22px 22px}
 .shop-lot-number{display:block;margin-bottom:7px;color:var(--red);font-size:12px;font-weight:750;letter-spacing:.12em;text-transform:uppercase}
 .shop-lot-info h3{margin:0 0 13px;font-size:20px;line-height:1.3}
@@ -524,6 +529,7 @@ img{max-width:100%}
 .shop-lot-stats>div+div{padding-left:12px;border-left:1px solid var(--line)}
 .shop-lot-stats span{max-width:105px;color:var(--muted);font-size:11px;font-weight:650;line-height:1.35;text-transform:uppercase}
 .shop-lot-stats b{color:var(--ink);font-size:21px;line-height:1}
+.shop-lot-complimentary{margin:0 0 2px;padding:9px 10px;border-radius:var(--material-radius-control);background:var(--cream);color:var(--ink);font-size:11px;line-height:1.4}
 .shop-lot-price{margin-top:auto;padding:13px 0 12px;color:var(--ink);font-size:16px;font-weight:700}
 .shop-lot-price small{margin-left:6px;font-size:12px;font-weight:400}
 .shop-lot-cart{width:100%;min-height:49px;margin-top:2px;border-radius:10px}
@@ -713,6 +719,12 @@ body:has(.account-page),
 .account-login-card .login-form label{font-size:11px}
 .account-login-card .login-form input{height:46px;background:var(--page);border:1px solid var(--line);border-radius:5px;color:var(--ink)}
 .account-login-card .login-form button,.account-login-card form .button-outline{width:100%}
+.password-input-wrap{position:relative;display:block;width:100%}
+.password-input-wrap input{width:100%;padding-right:44px!important}
+.login-form .password-visibility-toggle{position:absolute;top:50%;right:7px;display:grid;place-items:center;width:34px;height:34px;padding:0;transform:translateY(-50%);border:0;border-radius:4px;background:transparent;color:var(--muted);cursor:pointer}
+.account-login-card .login-form .password-visibility-toggle,.account-portal-layout .login-form .password-visibility-toggle,.account-register-card .login-form .password-visibility-toggle{width:34px}
+.password-visibility-toggle:hover{color:var(--ink)}
+.password-visibility-toggle:focus-visible{outline:2px solid var(--red);outline-offset:1px}
 .account-login-card form:has(.button-outline){margin-top:14px}
 .account-login-aside{display:flex;flex-direction:column;align-items:flex-start;background:var(--cream);border:1px solid var(--line)}
 .account-login-aside h2{margin-top:12px}

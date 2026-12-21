@@ -18,7 +18,7 @@ export type Product = {
   featured?: boolean;
 };
 
-const dropperPipetteImage = "/images/shop/dropper-pipettes.jpeg";
+export const dropperPipetteImage = "/images/shop/dropper-pipettes.jpeg";
 
 export const dropperPipetteLots: ReadonlySet<string> = new Set([
   "Lot A", "Lot B", "Lot C", "Lot D", "Lot E", "Lot F", "Lot P1", "Lot P2", "Lot P3",
@@ -37,17 +37,17 @@ export const complimentaryPipetteProducts: Record<string, string> = {
 };
 
 export const lotImages: Record<string, string> = {
-  "Lot A": dropperPipetteImage,
-  "Lot B": dropperPipetteImage,
-  "Lot C": dropperPipetteImage,
-  "Lot D": dropperPipetteImage,
-  "Lot E": dropperPipetteImage,
-  "Lot F": dropperPipetteImage,
+  "Lot A": "/images/shop/lot-a.png",
+  "Lot B": "/images/shop/lot-b.png",
+  "Lot C": "/images/shop/lot-c.png",
+  "Lot D": "/images/shop/lot-d.png",
+  "Lot E": "/images/shop/lot-e.png",
+  "Lot F": "/images/shop/lot-f.png",
   "Lot H": "/images/shop/lot-h.png",
   "Lot 2H": "/images/shop/lot-2h.png",
-  "Lot P1": dropperPipetteImage,
-  "Lot P2": dropperPipetteImage,
-  "Lot P3": dropperPipetteImage,
+  "Lot P1": "/images/shop/lot-p1.png",
+  "Lot P2": "/images/shop/lot-p2.png",
+  "Lot P3": "/images/shop/lot-p3.png",
 };
 
 export const categories = [
@@ -67,6 +67,7 @@ const pallets: Product[] = [1, 2, 3].map((n) => ({ slug: `lot-p${n}`, title: `Bu
 
 export const products = [...cases, ...skids, ...pallets].map((product) => ({
   ...product,
+  image: lotImages[product.lot] || product.image,
   complimentaryProduct: complimentaryPipetteProducts[product.lot],
 }));
 export const getProduct = (slug: string) => products.find((product) => product.slug === slug);

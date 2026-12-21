@@ -2,6 +2,8 @@ import Link from "next/link";
 import { AccountActionForm } from "@/components/account-actions";
 import { getSafeRedirectPath } from "@/lib/safe-redirect";
 
+export const instant = false;
+
 export default async function RegisterPage({
   searchParams,
 }: {

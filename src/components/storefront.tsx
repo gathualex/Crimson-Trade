@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, BadgeCheck, Headset, Menu, MessageCircle, Minus, Moon, Plus, Search, ShoppingBag, Sun, Truck, X } from "lucide-react";
-import { dropperPipetteLots, type Product } from "@/lib/catalog";
+import { dropperPipetteImage, dropperPipetteLots, type Product } from "@/lib/catalog";
 import type { PublicSiteSettings } from "@/lib/site-settings";
 import { readCart,setCart,useCart } from "@/lib/cart-store";
 
@@ -103,7 +103,16 @@ export function Footer({settings,year}:{settings:PublicSiteSettings;year:number}
   </footer>;
 }
 
-export function ProductCard({ product }: { product: Product }) { const price=product.price!==undefined&&product.price!==null?new Intl.NumberFormat("en-US",{style:"currency",currency:product.currency||"USD"}).format(product.price):"Request pricing";return <article className="product-card"><Link href={`/product/${product.slug}`} className="product-image"><span className="product-tag">{product.category}</span><Image src={product.image} width={700} height={460} alt={dropperPipetteLots.has(product.lot) ? "3 ml dropper pipettes" : `Wholesale ${product.category.toLowerCase()} illustration`} /><span className="image-arrow"><ArrowRight size={18}/></span></Link><div className="product-info"><span className="eyebrow">{product.lot} · {product.quantity}</span><h3><Link href={`/product/${product.slug}`}>{product.title}</Link></h3><p>{product.complimentaryProduct ? `Complimentary product: ${product.complimentaryProduct}` : product.salesEnabled ? "Online purchase enabled" : "Wholesale availability confirmed by inquiry."}</p><div className="product-bottom"><strong>{price}</strong><Link href={`/product/${product.slug}`}>View details <ArrowRight size={14}/></Link></div></div></article> }
+export function ComplimentaryPipetteOverlay() {
+  return (
+    <span className="complimentary-pipette-overlay" aria-hidden="true">
+      <Image src={dropperPipetteImage} width={100} height={100} alt="" />
+      <span>Included</span>
+    </span>
+  );
+}
+
+export function ProductCard({ product }: { product: Product }) { const price=product.price!==undefined&&product.price!==null?new Intl.NumberFormat("en-US",{style:"currency",currency:product.currency||"USD"}).format(product.price):"Request pricing";return <article className="product-card"><Link href={`/product/${product.slug}`} className="product-image"><span className="product-tag">{product.category}</span><Image src={product.image} width={700} height={460} alt={product.title} />{dropperPipetteLots.has(product.lot) && <ComplimentaryPipetteOverlay/>}<span className="image-arrow"><ArrowRight size={18}/></span></Link><div className="product-info"><span className="eyebrow">{product.lot} · {product.quantity}</span><h3><Link href={`/product/${product.slug}`}>{product.title}</Link></h3><p>{product.complimentaryProduct ? `Complimentary product: ${product.complimentaryProduct}` : product.salesEnabled ? "Online purchase enabled" : "Wholesale availability confirmed by inquiry."}</p><div className="product-bottom"><strong>{price}</strong><Link href={`/product/${product.slug}`}>View details <ArrowRight size={14}/></Link></div></div></article> }
 
 export function ProductGrid({ items }: { items: Product[] }) { return <div className="product-grid">{items.map((item) => <ProductCard key={item.slug} product={item}/>)}</div> }
 
@@ -122,11 +131,12 @@ function ShopLotCard({product}:{product:Product}) {
  const price=amount!==null&&amount!==undefined?new Intl.NumberFormat("en-US",{style:"currency",currency:product.currency||"USD"}).format(amount):null;
  const totalBoxes=product.totalBoxes;
  return <article className="shop-lot-card">
-   <Link href={`/product/${product.slug}`} className="shop-lot-image"><Image src={product.image} width={300} height={300} alt={`Wholesale ${product.lot} ${product.category.toLowerCase()}`}/></Link>
+   <Link href={`/product/${product.slug}`} className="shop-lot-image"><Image src={product.image} width={300} height={300} alt={`Wholesale ${product.lot} ${product.category.toLowerCase()}`}/>{dropperPipetteLots.has(product.lot) && <ComplimentaryPipetteOverlay/>}</Link>
    <div className="shop-lot-info">
      <span className="shop-lot-number">{product.lot}</span>
      <h3><Link href={`/product/${product.slug}`}>{product.title}</Link></h3>
      {totalBoxes!==undefined&&totalBoxes!==null&&<div className="shop-lot-stats"><div><span>Blue retail boxes</span><b>{totalBoxes}</b></div><div><span>Total month supply</span><b>{totalBoxes*6}</b></div></div>}
+     {product.complimentaryProduct&&<p className="shop-lot-complimentary">Complimentary: {product.complimentaryProduct}</p>}
      <div className="shop-lot-price">{price?<>{price}<small> + applicable tax</small>{perBox!==null&&<small> · ${perBox.toFixed(2)} per box</small>}</>:"Request pricing"}</div>
      <AddToCart product={product} label="Add to cart" className="shop-lot-cart" quantityControls/>
    </div>

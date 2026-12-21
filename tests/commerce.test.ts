@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { normalizeCompanyName } from "../src/lib/brand";
-import { complimentaryPipetteProducts, dropperPipetteLots, lotImages } from "../src/lib/catalog";
+import { complimentaryPipetteProducts, dropperPipetteImage, dropperPipetteLots, lotImages } from "../src/lib/catalog";
 import { calculateOrderTotals } from "../src/lib/commerce";
 import { isProductReviewSchemaMissing } from "../src/lib/product-reviews";
 import { allowRequest } from "../src/lib/rate-limit";
@@ -45,10 +45,22 @@ describe("payment processing switch", () => {
 });
 
 describe("dropper pipette lot images", () => {
-  it("uses the supplied photo only for the specified lots", () => {
+  it("keeps each lot photo and provides the complimentary pipette photo separately", () => {
     const lots = ["Lot A", "Lot B", "Lot C", "Lot D", "Lot E", "Lot F", "Lot P1", "Lot P2", "Lot P3"];
+    const originalLotImages: Record<string, string> = {
+      "Lot A": "/images/shop/lot-a.png",
+      "Lot B": "/images/shop/lot-b.png",
+      "Lot C": "/images/shop/lot-c.png",
+      "Lot D": "/images/shop/lot-d.png",
+      "Lot E": "/images/shop/lot-e.png",
+      "Lot F": "/images/shop/lot-f.png",
+      "Lot P1": "/images/shop/lot-p1.png",
+      "Lot P2": "/images/shop/lot-p2.png",
+      "Lot P3": "/images/shop/lot-p3.png",
+    };
     expect([...dropperPipetteLots]).toEqual(lots);
-    for (const lot of lots) expect(lotImages[lot]).toBe("/images/shop/dropper-pipettes.jpeg");
+    for (const lot of lots) expect(lotImages[lot]).toBe(originalLotImages[lot]);
+    expect(dropperPipetteImage).toBe("/images/shop/dropper-pipettes.jpeg");
     expect(lotImages["Lot H"]).toBe("/images/shop/lot-h.png");
     expect(complimentaryPipetteProducts).toEqual({
       "Lot A": "100 PCS 3ML Dropper Pipettes",

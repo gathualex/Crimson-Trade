@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { PasswordVisibilityInput } from "@/components/password-visibility-input";
 
 type Mode = "register" | "forgot" | "reset";
 
@@ -80,7 +81,7 @@ export function AccountActionForm({
         {mode === "register" && <label>Name<input name="name" autoComplete="name" required minLength={2} maxLength={160} /></label>}
         {(mode === "register" || mode === "forgot") && <label>Email<input type="email" name="email" required autoComplete="email" /></label>}
         {(mode === "register" || mode === "reset") && (
-          <label>Password<input type="password" name="password" required minLength={12} maxLength={128} autoComplete="new-password" />
+          <label>Password<PasswordVisibilityInput name="password" required minLength={12} maxLength={128} autoComplete="new-password" />
             <small>Use at least 12 characters.</small>
           </label>
         )}

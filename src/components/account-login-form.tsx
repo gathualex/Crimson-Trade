@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { getSafeRedirectPath } from "@/lib/safe-redirect";
+import { PasswordVisibilityInput } from "@/components/password-visibility-input";
 
 export function AccountLoginForm() {
   const [notice, setNotice] = useState("");
@@ -63,7 +64,7 @@ export function AccountLoginForm() {
     <>
       <form className="login-form" onSubmit={submit}>
         <label>Email address *<input type="email" name="email" autoComplete="email" required /></label>
-        <label>Password *<input type="password" name="password" autoComplete="current-password" required /></label>
+        <label>Password *<PasswordVisibilityInput name="password" autoComplete="current-password" required /></label>
         <div className="account-login-meta"><Link href="/my-account/forgot-password">Forgot password?</Link></div>
         <button className="button button-primary" disabled={busy}>
           {busy ? "Working…" : "Sign in to your account"}

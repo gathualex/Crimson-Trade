@@ -8,7 +8,7 @@ import { ReviewSetupNotice } from "@/components/review-setup-notice";
 import { isProductReviewSchemaMissing } from "@/lib/product-reviews";
 import { createClient } from "@/lib/supabase/server";
 import { getStoreProduct, getStoreProducts } from "@/lib/store-catalog";
-import { AddToCart, ProductGrid } from "@/components/storefront";
+import { AddToCart, ComplimentaryPipetteOverlay, ProductGrid } from "@/components/storefront";
 
 export const instant = false;
 
@@ -70,7 +70,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       <div className="product-detail">
         <div className="product-gallery">
           <div className="main-product-image">
-            <Image src={product.image} width={700} height={460} alt={dropperPipetteLots.has(product.lot) ? "3 ml dropper pipettes" : product.title} priority />
+            <Image src={product.image} width={700} height={460} alt={product.title} priority />
+            {dropperPipetteLots.has(product.lot) && <ComplimentaryPipetteOverlay/>}
             <span className="product-tag">{product.category}</span>
           </div>
           <div className="image-caption">CRIMSONTRENDZ / WHOLESALE CATALOG</div>
