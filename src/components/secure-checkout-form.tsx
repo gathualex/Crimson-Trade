@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { ArrowRight, ShieldCheck } from "lucide-react";
+import { ArrowRight, ShieldCheck, ShoppingBag } from "lucide-react";
 import { setCart, useCart } from "@/lib/cart-store";
 
 const schema = z.object({
@@ -143,6 +143,18 @@ export function SecureCheckoutForm({
     );
   }
 
+  if (!cart.length) {
+    return (
+      <div className="checkout-empty">
+        <ShoppingBag className="checkout-empty-icon" aria-hidden="true" />
+        <span className="eyebrow">NOTHING TO CHECK OUT</span>
+        <h2>Your cart is empty</h2>
+        <p>Add a wholesale lot to your cart, then return here to place your order.</p>
+        <Link className="button button-primary" href="/shop">Browse wholesale lots <ArrowRight size={16} /></Link>
+      </div>
+    );
+  }
+
   if (paymentEnabled && !pricedMethods.length) {
     return (
       <div className="checkout-disabled">
@@ -156,15 +168,21 @@ export function SecureCheckoutForm({
 
   return (
     <form className="secure-checkout" onSubmit={handleSubmit(submit)}>
-      <section>
-        <h2>Contact details</h2>
+      <section className="checkout-form-section">
+        <div className="checkout-section-heading">
+          <span>01</span>
+          <div><h2>Contact details</h2><p>Where should we send your order updates?</p></div>
+        </div>
         <div className="form-grid">
-          <label>Email<input type="email" {...register("email")} />{errors.email && <small>{errors.email.message}</small>}</label>
+          <label>Email for order updates<input type="email" autoComplete="email" {...register("email")} />{errors.email && <small>{errors.email.message}</small>}</label>
           <label>Phone<input {...register("phone")} /></label>
         </div>
       </section>
-      <section>
-        <h2>Billing address</h2>
+      <section className="checkout-form-section">
+        <div className="checkout-section-heading">
+          <span>02</span>
+          <div><h2>Billing and shipping address</h2><p>Enter the address where your order should be delivered.</p></div>
+        </div>
         <div className="form-grid">
           <label>Name<input {...register("name")} />{errors.name && <small>{errors.name.message}</small>}</label>
           <label>Company<input {...register("company")} /></label>
@@ -175,12 +193,10 @@ export function SecureCheckoutForm({
           <label>Postal code<input {...register("billingPostalCode")} /></label>
           <label>Country code<input maxLength={2} placeholder="US" {...register("billingCountry")} /></label>
         </div>
-      </section>
-      <section>
         <label className="consent same-address"><input type="checkbox" {...register("sameAsBilling")} /> Shipping address is the same as billing</label>
         {!same && (
           <>
-            <h2>Shipping address</h2>
+            <h3 className="checkout-shipping-heading">Shipping address</h3>
             <div className="form-grid">
               <label>Name<input {...register("shippingName")} /></label>
               <label className="span-two">Address line 1<input {...register("shippingLine1")} />{errors.shippingLine1 && <small>{errors.shippingLine1.message}</small>}</label>
@@ -193,8 +209,11 @@ export function SecureCheckoutForm({
           </>
         )}
       </section>
-      <section>
-        <h2>Delivery</h2>
+      <section className="checkout-form-section">
+        <div className="checkout-section-heading">
+          <span>03</span>
+          <div><h2>Delivery preferences</h2><p>Choose an available method or ask us to confirm a shipping quote.</p></div>
+        </div>
         <label>
           Shipping method
           <select {...register("shippingMethodId")} required={paymentEnabled}>

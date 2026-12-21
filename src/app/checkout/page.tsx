@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { SecureCheckoutForm } from "@/components/secure-checkout-form";
 import { isStripePaymentsEnabled } from "@/lib/payments/stripe";
+import { CheckoutOrderSummary } from "@/components/checkout-order-summary";
 
 export const instant = false;
 export const metadata: Metadata = { title: "Checkout" };
@@ -22,7 +23,7 @@ export default async function CheckoutPage() {
       <section className="page-hero compact-hero">
         <div className="wrap">
           <span className="eyebrow light-eyebrow">{paymentEnabled ? "SECURE CHECKOUT" : "PLACE AN ORDER"}</span>
-          <h1>Confirm your order.</h1>
+          <h1>Complete your order.</h1>
           <p>
             {paymentEnabled
               ? "We verify price, inventory, and shipping before sending you to payment."
@@ -30,6 +31,13 @@ export default async function CheckoutPage() {
           </p>
         </div>
       </section>
+      <nav className="wrap checkout-progress" aria-label="Order progress">
+        <ol>
+          <li className="checkout-progress-complete"><span>✓</span><b>Cart</b></li>
+          <li className="checkout-progress-current" aria-current="step"><span>02</span><b>Details & delivery</b></li>
+          <li><span>03</span><b>Place order</b></li>
+        </ol>
+      </nav>
       <section className="wrap checkout-page">
         <div className="checkout-main">
           <SecureCheckoutForm
@@ -42,16 +50,7 @@ export default async function CheckoutPage() {
             paymentEnabled={paymentEnabled}
           />
         </div>
-        <aside className="checkout-aside">
-          <span className="eyebrow">{paymentEnabled ? "ORDER SECURITY" : "ORDER DETAILS"}</span>
-          <h2>{paymentEnabled ? "Server verified" : "Payment later"}</h2>
-          <p>
-            {paymentEnabled
-              ? "Prices, inventory, tax, and shipping are rechecked on the server before payment."
-              : "Your order is saved as pending. We’ll confirm shipping and payment arrangements separately."}
-          </p>
-          <p>Only products with verified prices and inventory can be ordered.</p>
-        </aside>
+        <CheckoutOrderSummary paymentEnabled={paymentEnabled} />
       </section>
     </>
   );
