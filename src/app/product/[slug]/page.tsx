@@ -107,6 +107,24 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           </div>
         </div>
       </div>
+      <section className="product-information">
+        <div className="product-description">
+          <span className="eyebrow">PRODUCT DETAILS</span>
+          <h2>About this lot</h2>
+          <p>{product.description}</p>
+        </div>
+        {dropperPipetteLots.has(product.lot) && product.complimentaryProduct && (
+          <aside className="product-dropper-information">
+            <Image src="/images/shop/dropper-pipettes.jpeg" width={220} height={220} alt="Complimentary 3 ml dropper pipettes" />
+            <div>
+              <span className="eyebrow">COMPLIMENTARY ADDITION</span>
+              <h2>3 ml dropper pipettes</h2>
+              <p><b>{product.complimentaryProduct}</b></p>
+              <p>Included with this lot configuration. Confirm the final quantity and packaging when our team prepares your order.</p>
+            </div>
+          </aside>
+        )}
+      </section>
       <section className="shipping-note">
         <Truck />
         <div>
