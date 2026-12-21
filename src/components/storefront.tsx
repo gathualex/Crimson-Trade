@@ -2,10 +2,9 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, BadgeCheck, Headset, Menu, MessageCircle, Moon, Search, ShoppingBag, Sun, Truck, X } from "lucide-react";
-import { dropperPipetteLots, referenceLotPrices, referencePerBoxPrices, type Product } from "@/lib/catalog";
+import { ArrowRight, BadgeCheck, Headset, Menu, MessageCircle, Minus, Moon, Plus, Search, ShoppingBag, Sun, Truck, X } from "lucide-react";
+import { dropperPipetteLots, type Product } from "@/lib/catalog";
 import type { PublicSiteSettings } from "@/lib/site-settings";
 import { readCart,setCart,useCart } from "@/lib/cart-store";
 
@@ -85,6 +84,7 @@ export function Footer({settings,year}:{settings:PublicSiteSettings;year:number}
         <Link href="/shop">All Products</Link>
         <Link href="/product-categories">Product Categories</Link>
         <Link href="/shipping">Shipping</Link>
+        <Link href="/product-authenticity">Product authenticity guide</Link>
       </div>
       <div className="footer-link-column">
         <h4>Customer Service</h4>
@@ -107,20 +107,6 @@ export function ProductCard({ product }: { product: Product }) { const price=pro
 
 export function ProductGrid({ items }: { items: Product[] }) { return <div className="product-grid">{items.map((item) => <ProductCard key={item.slug} product={item}/>)}</div> }
 
-function getLotSummary(product: Product) {
- const quantity=Number(product.quantity.match(/\d+/)?.[0]||1);
- if(product.category==="Factory Cases")return {boxes:quantity*12,months:quantity*72};
- return null;
-}
-
-function getShopProductTitle(product:Product){
- if(product.category==="Factory Cases"&&/^Factory Cases?\s*[—-]/.test(product.title))return `Kirkland Signature Minoxidil 5% Liquid — ${product.quantity}`;
- if(product.lot==="Lot H")return "Kirkland Signature Minoxidil 5% Foam – 1 Factory Skid. 10 Blue Boxes/60 Month Supply";
- if(product.lot==="Lot 2H")return "Kirkland Signature Minoxidil 5% Foam – 2 Factory Skids. 20 Blue Boxes / 120-Month Supply";
- if(product.category==="Bulk Pallets"&&/^Bulk Pallets?\s*[—-]/.test(product.title)){const quantity=Number(product.quantity.match(/\d+/)?.[0]||1);return `${quantity} ${quantity===1?"Pallet":"Pallets"} of Kirkland Signature Minoxidil 5% Solution`;}
- return product.title;
-}
-
 function getShopGroupTitle(category:string){
  const titles:Record<string,string>={
    "Factory Cases":"Kirkland Signature Minoxidil Solution/Liquid – Factory Cases. Exp: 2028/MAY",
@@ -131,21 +117,18 @@ function getShopGroupTitle(category:string){
 }
 
 function ShopLotCard({product}:{product:Product}) {
- const amount=referenceLotPrices[product.lot]??product.price??null;
- const perBox=referencePerBoxPrices[product.lot];
+ const amount=product.price??null;
+ const perBox=product.pricePerBox??null;
  const price=amount!==null&&amount!==undefined?new Intl.NumberFormat("en-US",{style:"currency",currency:product.currency||"USD"}).format(amount):null;
- const summary=getLotSummary(product);
- const displayTitle=getShopProductTitle(product);
- const quantity=Number(product.quantity.match(/\d+/)?.[0]||1);
- const bulkSummary=product.category==="Bulk Pallets"?`${quantity*48} factory-sealed cases / ${quantity*576} blue boxes. Each blue box provides a 6-month supply.`:null;
+ const totalBoxes=product.totalBoxes;
  return <article className="shop-lot-card">
    <Link href={`/product/${product.slug}`} className="shop-lot-image"><Image src={product.image} width={300} height={300} alt={`Wholesale ${product.lot} ${product.category.toLowerCase()}`}/></Link>
    <div className="shop-lot-info">
      <span className="shop-lot-number">{product.lot}</span>
-     <h3><Link href={`/product/${product.slug}`}>{displayTitle}</Link></h3>
-     {summary?<div className="shop-lot-stats"><div><span>Blue retail boxes</span><b>{summary.boxes}</b></div><div><span>Total month supply</span><b>{summary.months}</b></div></div>:bulkSummary?<p className="shop-lot-description">{bulkSummary}</p>:null}
-     <div className="shop-lot-price">{price?<>{price}<small> + applicable tax</small>{perBox!==undefined&&<small> · ${perBox.toFixed(2)} per box</small>}</>:"Request pricing"}</div>
-     <AddToCart product={product} label="Add to cart" className="shop-lot-cart"/>
+     <h3><Link href={`/product/${product.slug}`}>{product.title}</Link></h3>
+     {totalBoxes!==undefined&&totalBoxes!==null&&<div className="shop-lot-stats"><div><span>Blue retail boxes</span><b>{totalBoxes}</b></div><div><span>Total month supply</span><b>{totalBoxes*6}</b></div></div>}
+     <div className="shop-lot-price">{price?<>{price}<small> + applicable tax</small>{perBox!==null&&<small> · ${perBox.toFixed(2)} per box</small>}</>:"Request pricing"}</div>
+     <AddToCart product={product} label="Add to cart" className="shop-lot-cart" quantityControls/>
    </div>
  </article>;
 }
@@ -227,16 +210,36 @@ export function HelpButton({number,message}:{number:string;message:string}) {
   </div>;
 }
 
-export function AddToCart({ product,label="Add inquiry to cart",className="" }: { product: Product;label?:string;className?:string }) {
-  const router=useRouter();
-  function addToCart(){
+export function AddToCart({ product,label="Add inquiry to cart",className="",quantityControls=false }: { product: Product;label?:string;className?:string;quantityControls?:boolean }) {
+  const [added,setAdded]=useState(false);
+  const cartQuantity=useCart().find((item)=>item.slug===product.slug)?.quantity??0;
+
+  function changeQuantity(change:number){
     const cart=readCart();
     const existing=cart.find((item)=>item.slug===product.slug);
-    const next=existing
-      ?cart.map((item)=>item.slug===product.slug?{...item,quantity:item.quantity+1}:item)
-      :[...cart,{slug:product.slug,quantity:1}];
-    setCart(next);
-    router.push("/cart");
+    if(!existing){
+      if(change>0)setCart([...cart,{slug:product.slug,quantity:change}]);
+      return;
+    }
+
+    const quantity=existing.quantity+change;
+    setCart(quantity>0
+      ?cart.map((item)=>item.slug===product.slug?{...item,quantity}:item)
+      :cart.filter((item)=>item.slug!==product.slug));
   }
-  return <button className={`button button-primary ${className}`} onClick={addToCart}>{label} <ShoppingBag size={16}/></button>;
+
+  function addToCart(){
+    changeQuantity(1);
+    setAdded(true);
+  }
+
+  if(quantityControls&&cartQuantity>0){
+    return <div className="shop-lot-cart-quantity" role="group" aria-label={`${product.lot} quantity in cart`}>
+      <button type="button" className="shop-lot-quantity-button" aria-label={`Remove one ${product.lot} from cart`} onClick={()=>changeQuantity(-1)}><Minus size={17}/></button>
+      <span className="shop-lot-quantity-count" aria-live="polite"><span>In cart</span><strong>{cartQuantity}</strong></span>
+      <button type="button" className="shop-lot-quantity-button" aria-label={`Add one ${product.lot} to cart`} onClick={()=>changeQuantity(1)}><Plus size={17}/></button>
+    </div>;
+  }
+
+  return <button className={`button button-primary ${className}`} aria-live="polite" onClick={addToCart}>{added&&!quantityControls?"Added to cart":label} <ShoppingBag size={16}/></button>;
 }

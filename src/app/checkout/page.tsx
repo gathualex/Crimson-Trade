@@ -3,17 +3,22 @@ import { createClient } from "@/lib/supabase/server";
 import { SecureCheckoutForm } from "@/components/secure-checkout-form";
 import { isStripePaymentsEnabled } from "@/lib/payments/stripe";
 import { CheckoutOrderSummary } from "@/components/checkout-order-summary";
+import { getStoreProducts } from "@/lib/store-catalog";
 
 export const instant = false;
 export const metadata: Metadata = { title: "Checkout" };
 
 export default async function CheckoutPage() {
   const supabase = await createClient();
-  const { data: methods, error } = await supabase
-    .from("ShippingMethod")
-    .select("id,name,description,price")
-    .eq("active", true)
-    .order("name");
+  const [shippingResult, products] = await Promise.all([
+    supabase
+      .from("ShippingMethod")
+      .select("id,name,description,price")
+      .eq("active", true)
+      .order("name"),
+    getStoreProducts(),
+  ]);
+  const { data: methods, error } = shippingResult;
   if (error) throw new Error(`Could not load shipping options: ${error.message}`);
 
   const paymentEnabled = isStripePaymentsEnabled();
@@ -50,7 +55,7 @@ export default async function CheckoutPage() {
             paymentEnabled={paymentEnabled}
           />
         </div>
-        <CheckoutOrderSummary paymentEnabled={paymentEnabled} />
+        <CheckoutOrderSummary paymentEnabled={paymentEnabled} products={products} />
       </section>
     </>
   );

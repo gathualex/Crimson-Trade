@@ -51,6 +51,10 @@ For an existing database, run [`supabase/purchased-reviews-account-required.sql`
 
 For an existing database, run [`supabase/manual-orders.sql`](./supabase/manual-orders.sql) after the base setup to enable order submissions when Stripe is not configured. Orders remain pending and do not collect payment; the migration lets the order RPC record whether payment is manual or Stripe. New databases already include this support in `setup.sql`.
 
+For an existing database, run [`supabase/catalog-commercial-details.sql`](./supabase/catalog-commercial-details.sql) after the base setup. It adds database-backed lot pricing details, updates the seeded lot records, and inserts UPS, FedEx, and NEX as quote-based shipping methods. New databases already get these fields and methods from `setup.sql`.
+
+If saving Website settings fails with a database permission error, run [`supabase/fix-website-settings-save.sql`](./supabase/fix-website-settings-save.sql) in the Supabase SQL Editor. Row-level security still limits settings changes to administrators.
+
 For an existing database, run [`supabase/rename-brand.sql`](./supabase/rename-brand.sql) to change the default website name from Crimson Trade to CrimsonTrendz.
 
 The `SUPABASE_SECRET_KEY` is required for server-side account creation and the optional `db:seed` command; the setup SQL already inserts the sample catalog. Keep it server-only and never use a `NEXT_PUBLIC_` prefix.

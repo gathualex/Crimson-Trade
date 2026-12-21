@@ -13,7 +13,7 @@ export default async function AdminProducts() {
 
   const supabase = await createClient();
   const [productsResult, categoriesResult, inventoryResult] = await Promise.all([
-    supabase.from("Product").select("id,name,slug,lotNumber,categoryId,description,price,active,salesEnabled,verifiedInventory,restrictedCountries,createdAt").order("createdAt", { ascending: false }),
+    supabase.from("Product").select("id,name,slug,lotNumber,categoryId,unitLabel,description,price,pricePerBox,totalBoxes,complimentaryProduct,active,salesEnabled,verifiedInventory,restrictedCountries,createdAt").order("createdAt", { ascending: false }),
     supabase.from("ProductCategory").select("id,name").eq("active", true).order("name"),
     supabase.from("Inventory").select("productId,quantity"),
   ]);
@@ -29,8 +29,12 @@ export default async function AdminProducts() {
     slug: product.slug,
     lotNumber: product.lotNumber,
     categoryName: categoriesById.get(product.categoryId) || "Uncategorized",
+    unitLabel: product.unitLabel,
     description: product.description,
     priceCents: product.price === null ? null : Math.round(Number(product.price) * 100),
+    pricePerBoxCents: product.pricePerBox === null ? null : Math.round(Number(product.pricePerBox) * 100),
+    totalBoxes: product.totalBoxes,
+    complimentaryProduct: product.complimentaryProduct,
     active: product.active,
     salesEnabled: product.salesEnabled,
     verifiedInventory: product.verifiedInventory,

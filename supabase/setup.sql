@@ -82,6 +82,9 @@ CREATE TABLE "Product" (
     "specifications" JSONB,
     "unitLabel" TEXT NOT NULL,
     "price" DECIMAL(12,2),
+    "pricePerBox" DECIMAL(12,2),
+    "totalBoxes" INTEGER,
+    "complimentaryProduct" TEXT,
     "currency" TEXT NOT NULL DEFAULT 'USD',
     "featured" BOOLEAN NOT NULL DEFAULT false,
     "active" BOOLEAN NOT NULL DEFAULT true,
@@ -92,7 +95,9 @@ CREATE TABLE "Product" (
     "updatedAt" TIMESTAMP(3) NOT NULL,
     "categoryId" TEXT NOT NULL,
 
-    CONSTRAINT "Product_pkey" PRIMARY KEY ("id")
+    CONSTRAINT "Product_pkey" PRIMARY KEY ("id"),
+    CONSTRAINT "Product_pricePerBox_check" CHECK ("pricePerBox" IS NULL OR "pricePerBox" >= 0),
+    CONSTRAINT "Product_totalBoxes_check" CHECK ("totalBoxes" IS NULL OR "totalBoxes" >= 0)
 );
 
 -- CreateTable
@@ -854,6 +859,7 @@ GRANT INSERT ("id", "companyName", email, phone, "whatsappNumber", "whatsappMess
   ON public."WebsiteSettings" TO authenticated;
 GRANT UPDATE ("id", "companyName", email, phone, "whatsappNumber", "whatsappMessage", currency, "taxRate", "updatedAt")
   ON public."WebsiteSettings" TO authenticated;
+GRANT INSERT, UPDATE ON TABLE public."WebsiteSettings" TO authenticated;
 
 CREATE POLICY homepage_read_active_or_admin ON public."HomepageSection"
   FOR SELECT TO anon, authenticated
@@ -939,7 +945,22 @@ BEGIN
   UPDATE public."Product"
   SET name = COALESCE(p_changes->>'name', name),
       description = COALESCE(p_changes->>'description', description),
+      "unitLabel" = COALESCE(p_changes->>'unitLabel', "unitLabel"),
       price = next_price,
+      "pricePerBox" = CASE
+        WHEN p_changes ? 'pricePerBoxCents' AND p_changes->'pricePerBoxCents' = 'null'::jsonb THEN NULL
+        WHEN p_changes ? 'pricePerBoxCents' THEN (p_changes->>'pricePerBoxCents')::numeric / 100
+        ELSE "pricePerBox"
+      END,
+      "totalBoxes" = CASE
+        WHEN p_changes ? 'totalBoxes' AND p_changes->'totalBoxes' = 'null'::jsonb THEN NULL
+        WHEN p_changes ? 'totalBoxes' THEN (p_changes->>'totalBoxes')::integer
+        ELSE "totalBoxes"
+      END,
+      "complimentaryProduct" = CASE
+        WHEN p_changes ? 'complimentaryProduct' THEN NULLIF(p_changes->>'complimentaryProduct', '')
+        ELSE "complimentaryProduct"
+      END,
       active = next_active,
       "salesEnabled" = next_sales_enabled,
       "restrictedCountries" = CASE
@@ -1299,6 +1320,42 @@ BEGIN
   END LOOP;
 END
 $$;
+
+UPDATE public."Product" AS product
+SET name = catalog.name,
+    "unitLabel" = catalog.unit_label,
+    description = catalog.description,
+    price = catalog.price,
+    "pricePerBox" = catalog.price_per_box,
+    "totalBoxes" = catalog.total_boxes,
+    "complimentaryProduct" = catalog.complimentary_product,
+    "updatedAt" = NOW()
+FROM (VALUES
+  ('Lot A', 'Kirkland Signature Minoxidil 5% Liquid - 1 Factory Case', '1 Factory Case', 360::numeric, 30::numeric, 12, 'One factory case containing 12 blue boxes, providing a 72-month supply. Includes complimentary 100 PCS 3ML dropper pipettes.', '100 PCS 3ML Dropper Pipettes'),
+  ('Lot B', 'Kirkland Signature Minoxidil 5% Liquid - 2 Factory Cases', '2 Factory Cases', 720::numeric, 30::numeric, 24, 'Two factory cases containing 24 blue boxes, providing a 144-month supply. Includes complimentary 100 PCS 3ML dropper pipettes.', '100 PCS 3ML Dropper Pipettes'),
+  ('Lot C', 'Kirkland Signature Minoxidil 5% Liquid - 3 Factory Cases', '3 Factory Cases', 1080::numeric, 30::numeric, 36, 'Three factory cases containing 36 blue boxes, providing a 216-month supply. Includes complimentary 200 PCS 3ML dropper pipettes.', '200 PCS 3ML Dropper Pipettes'),
+  ('Lot D', 'Kirkland Signature Minoxidil 5% Liquid - 4 Factory Cases', '4 Factory Cases', 1440::numeric, 30::numeric, 48, 'Four factory cases containing 48 blue boxes, providing a 288-month supply. Includes complimentary 300 PCS 3ML dropper pipettes.', '300 PCS 3ML Dropper Pipettes'),
+  ('Lot E', 'Kirkland Signature Minoxidil 5% Liquid - 5 Factory Cases', '5 Factory Cases', 1800::numeric, 30::numeric, 60, 'Five factory cases containing 60 blue boxes, providing a 360-month supply. Includes complimentary 300 PCS 3ML dropper pipettes.', '300 PCS 3ML Dropper Pipettes'),
+  ('Lot F', 'Kirkland Signature Minoxidil 5% Liquid - 6 Factory Cases', '6 Factory Cases', 2160::numeric, 30::numeric, 72, 'Six factory cases containing 72 blue boxes, providing a 432-month supply. Includes complimentary 400 PCS 3ML dropper pipettes.', '400 PCS 3ML Dropper Pipettes'),
+  ('Lot H', 'Kirkland Signature Minoxidil 5% Foam - 1 Factory Skid', '1 Factory Skid', 770::numeric, NULL::numeric, 10, 'One factory skid containing 10 blue boxes, providing a 60-month supply.', NULL),
+  ('Lot 2H', 'Kirkland Signature Minoxidil 5% Foam - 2 Factory Skids', '2 Factory Skids', 1500::numeric, NULL::numeric, 20, 'Two factory skids containing 20 blue boxes, providing a 120-month supply.', NULL),
+  ('Lot P1', '1 Pallet of Kirkland Signature Minoxidil 5% Solution', '1 Pallet', 16128::numeric, 28::numeric, 576, 'One pallet contains 48 factory-sealed cases and 576 blue boxes, providing a 3,456-month supply. Includes complimentary 3000 PCS 3ML dropper pipettes.', '3000 PCS 3ML Dropper Pipettes'),
+  ('Lot P2', '2 Pallets of Kirkland Signature Minoxidil 5% Solution', '2 Pallets', 32256::numeric, 28::numeric, 1152, 'Two pallets contain 96 factory-sealed cases and 1,152 blue boxes, providing a 6,912-month supply. Includes complimentary 5000 PCS 3ML dropper pipettes.', '5000 PCS 3ML Dropper Pipettes'),
+  ('Lot P3', '3 Pallets of Kirkland Signature Minoxidil 5% Solution', '3 Pallets', 48384::numeric, 28::numeric, 1728, 'Three pallets contain 144 factory-sealed cases and 1,728 blue boxes, providing a 10,368-month supply. Includes complimentary 5000 PCS 3ML dropper pipettes.', '5000 PCS 3ML Dropper Pipettes')
+) AS catalog(lot_number, name, unit_label, price, price_per_box, total_boxes, description, complimentary_product)
+WHERE product."lotNumber" = catalog.lot_number;
+
+INSERT INTO public."ShippingMethod" (id, name, description, price, active)
+SELECT gen_random_uuid()::text, carrier.name, carrier.description, NULL, true
+FROM (VALUES
+  ('UPS', 'UPS delivery. Shipping cost and service are confirmed by quote.'),
+  ('FedEx', 'FedEx delivery. Shipping cost and service are confirmed by quote.'),
+  ('NEX', 'NEX delivery. Shipping cost and service are confirmed by quote.')
+) AS carrier(name, description)
+WHERE NOT EXISTS (
+  SELECT 1 FROM public."ShippingMethod" AS existing
+  WHERE LOWER(existing.name) = LOWER(carrier.name)
+);
 
 INSERT INTO public."WebsiteSettings" (id, "companyName", currency, "updatedAt")
 VALUES ('default', 'CrimsonTrendz', 'USD', NOW())

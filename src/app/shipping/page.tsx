@@ -1,14 +1,27 @@
 import Link from "next/link";
 import { ArrowRight, Box, Boxes, MapPin, PackageCheck, Truck } from "lucide-react";
+import { createClient } from "@/lib/supabase/server";
 
-export default function ShippingPage() {
+export const instant = false;
+
+export default async function ShippingPage() {
+  const supabase = await createClient();
+  const { data: carriers, error } = await supabase
+    .from("ShippingMethod")
+    .select("id,name,description,price")
+    .eq("active", true)
+    .order("name");
+  if (error) throw new Error(`Could not load shipping methods: ${error.message}`);
+
+  const carrierNames = carriers.map((carrier) => carrier.name).join(", ");
+
   return (
     <>
       <section className="page-hero">
         <div className="wrap">
           <span className="eyebrow light-eyebrow">SHIPPING & FULFILLMENT</span>
           <h1>Delivery that fits<br />your order.</h1>
-          <p>UPS, FedEx, and NEX shipping options, matched to your order and destination.</p>
+          <p>{carrierNames ? `${carrierNames} shipping options, matched to your order and destination.` : "Contact us to discuss shipping options for your order and destination."}</p>
         </div>
       </section>
 
@@ -28,24 +41,34 @@ export default function ShippingPage() {
               <span className="eyebrow">OUR SHIPPING CARRIERS</span>
               <h2 id="shipping-carriers-heading">Carriers we work with</h2>
               <p>
-                We ship using UPS, FedEx, and NEX. Your quote confirms the available carrier, service,
-                estimated transit, and cost for your delivery address.
+                Your quote confirms the available carrier, service, estimated transit, and cost for your delivery address.
               </p>
             </div>
           </div>
           <div className="shipping-carrier-grid">
-            <article className="shipping-carrier-card">
-              <span className="shipping-carrier-icon" aria-hidden="true"><PackageCheck /></span>
-              <div><span className="eyebrow">CARRIER</span><h3>UPS</h3></div>
-            </article>
-            <article className="shipping-carrier-card">
-              <span className="shipping-carrier-icon" aria-hidden="true"><Truck /></span>
-              <div><span className="eyebrow">CARRIER</span><h3>FedEx</h3></div>
-            </article>
-            <article className="shipping-carrier-card">
-              <span className="shipping-carrier-icon" aria-hidden="true"><MapPin /></span>
-              <div><span className="eyebrow">CARRIER</span><h3>NEX</h3></div>
-            </article>
+            {carriers.length ? carriers.map((carrier) => {
+              const normalizedName = carrier.name.toLowerCase();
+              const CarrierIcon = normalizedName.includes("nex")
+                ? MapPin
+                : normalizedName.includes("fedex")
+                  ? Truck
+                  : PackageCheck;
+              const price = carrier.price === null
+                ? "Shipping quote required"
+                : `Flat rate: ${new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(Number(carrier.price))}`;
+
+              return (
+                <article className="shipping-carrier-card" key={carrier.id}>
+                  <span className="shipping-carrier-icon" aria-hidden="true"><CarrierIcon /></span>
+                  <div>
+                    <span className="eyebrow">CARRIER</span>
+                    <h3>{carrier.name}</h3>
+                    <p>{carrier.description}</p>
+                    <small>{price}</small>
+                  </div>
+                </article>
+              );
+            }) : <p>No shipping methods are configured yet. Contact us for a delivery quote.</p>}
           </div>
         </section>
 

@@ -9,6 +9,7 @@ import {
   Truck,
 } from "lucide-react";
 import { auth } from "@/auth";
+import { HomeConditionPopup } from "@/components/home-condition-popup";
 export const instant = false;
 
 export default async function Home() {
@@ -139,6 +140,7 @@ export default async function Home() {
           </Link>
         </div>
       </section>
+      <HomeConditionPopup />
     </>
   );
 }

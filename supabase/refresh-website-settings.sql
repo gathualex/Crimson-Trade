@@ -7,6 +7,7 @@ GRANT INSERT ("id", "companyName", email, phone, "whatsappNumber", "whatsappMess
   ON public."WebsiteSettings" TO authenticated;
 GRANT UPDATE ("id", "companyName", email, phone, "whatsappNumber", "whatsappMessage", currency, "taxRate", "updatedAt")
   ON public."WebsiteSettings" TO authenticated;
+GRANT INSERT, UPDATE ON TABLE public."WebsiteSettings" TO authenticated;
 
 DROP POLICY IF EXISTS settings_admin_read ON public."WebsiteSettings";
 DROP POLICY IF EXISTS settings_public_read_or_admin ON public."WebsiteSettings";

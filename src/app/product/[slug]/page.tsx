@@ -31,6 +31,9 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const price = product.price !== undefined && product.price !== null
     ? new Intl.NumberFormat("en-US", { style: "currency", currency: product.currency || "USD" }).format(product.price)
     : "Pricing available by quote";
+  const pricePerBox = product.pricePerBox !== undefined && product.pricePerBox !== null
+    ? new Intl.NumberFormat("en-US", { style: "currency", currency: product.currency || "USD" }).format(product.pricePerBox)
+    : null;
 
   const supabase = await createClient();
   const reviewsQuery = product.id
@@ -75,7 +78,6 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         <div className="product-summary">
           <span className="eyebrow">{product.lot} · {product.quantity}</span>
           <h1>{product.title}</h1>
-          <p className="product-lead">{product.description}</p>
           <div className="quote-price">{price}</div>
           <div className="availability">
             <span />
@@ -91,12 +93,15 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           <div className="product-assurance">
             <div><Check size={15} /> Configurations subject to confirmation</div>
             <div><Truck size={15} /> Delivery options for your order</div>
+            <Link href="/product-authenticity">Product authenticity guide <ArrowRight size={14} /></Link>
           </div>
           <div className="spec-list">
             <h3>Configuration details</h3>
             <div><span>Lot number</span><b>{product.lot}</b></div>
             <div><span>Category</span><b>{product.category}</b></div>
             <div><span>Order quantity</span><b>{product.quantity}</b></div>
+            {product.totalBoxes !== undefined && product.totalBoxes !== null && <div><span>Total blue boxes</span><b>{product.totalBoxes}</b></div>}
+            {pricePerBox && <div><span>Price per box</span><b>{pricePerBox}</b></div>}
             {product.complimentaryProduct && <div><span>Complimentary product</span><b>{product.complimentaryProduct}</b></div>}
           </div>
         </div>

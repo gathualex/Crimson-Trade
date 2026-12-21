@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import { complimentaryPipetteProducts, dropperPipetteLots, lotImages, referenceLotPrices, type Product } from "@/lib/catalog";
+import { dropperPipetteLots, lotImages, type Product } from "@/lib/catalog";
 
 type ProductRow = {
   id: string;
@@ -10,6 +10,9 @@ type ProductRow = {
   unitLabel: string;
   description: string;
   price: number | string | null;
+  pricePerBox: number | string | null;
+  totalBoxes: number | null;
+  complimentaryProduct: string | null;
   currency: string;
   featured: boolean;
   salesEnabled: boolean;
@@ -46,13 +49,15 @@ function mapProduct(
     category: category.name,
     quantity: row.unitLabel,
     description: row.description,
-    complimentaryProduct: complimentaryPipetteProducts[row.lotNumber],
+    complimentaryProduct: row.complimentaryProduct || undefined,
     image: dropperPipetteLots.has(row.lotNumber)
       ? lotImage || imageFallback(category.name)
       : isPlaceholder
         ? lotImage || imageFallback(category.name)
         : image,
-    price: referenceLotPrices[row.lotNumber] ?? (row.price === null ? null : Number(row.price)),
+    price: row.price === null ? null : Number(row.price),
+    pricePerBox: row.pricePerBox === null ? null : Number(row.pricePerBox),
+    totalBoxes: row.totalBoxes,
     currency: row.currency,
     featured: row.featured,
     salesEnabled: row.salesEnabled,
@@ -65,7 +70,7 @@ async function loadProducts(slug?: string): Promise<Product[]> {
   const supabase = await createClient();
   let productQuery = supabase
     .from("Product")
-    .select("id,slug,name,lotNumber,categoryId,unitLabel,description,price,currency,featured,salesEnabled,verifiedInventory,active,createdAt")
+    .select("id,slug,name,lotNumber,categoryId,unitLabel,description,price,pricePerBox,totalBoxes,complimentaryProduct,currency,featured,salesEnabled,verifiedInventory,active,createdAt")
     .eq("active", true)
     .order("createdAt", { ascending: false });
 

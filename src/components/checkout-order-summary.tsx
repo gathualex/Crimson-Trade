@@ -3,10 +3,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, CreditCard, PackageCheck, ShoppingBag, Truck } from "lucide-react";
-import { products } from "@/lib/catalog";
+import type { Product } from "@/lib/catalog";
 import { useCart } from "@/lib/cart-store";
 
-export function CheckoutOrderSummary({ paymentEnabled }: { paymentEnabled: boolean }) {
+export function CheckoutOrderSummary({ paymentEnabled, products }: { paymentEnabled: boolean; products: Product[] }) {
   const cart = useCart();
   const itemCount = cart.reduce((total, item) => total + item.quantity, 0);
 
@@ -35,7 +35,7 @@ export function CheckoutOrderSummary({ paymentEnabled }: { paymentEnabled: boole
                 <div className="checkout-summary-product">
                   <span>{product?.lot || item.slug}</span>
                   <strong>{product?.title || item.slug}</strong>
-                  <small>{product?.quantity || "Wholesale lot"}</small>
+                  <small>{product?.quantity || "Wholesale lot"}{product?.totalBoxes ? ` · ${product.totalBoxes} boxes` : ""}</small>
                 </div>
                 <span className="checkout-summary-quantity">×{item.quantity}</span>
               </li>
