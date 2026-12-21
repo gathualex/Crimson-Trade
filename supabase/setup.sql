@@ -1044,7 +1044,13 @@ AS $$
 DECLARE
   item_record record;
   order_id text := p_order->>'id';
+  payment_provider text;
 BEGIN
+  payment_provider := COALESCE(NULLIF(p_order->'payment'->>'provider', ''), 'stripe');
+  IF payment_provider NOT IN ('stripe', 'manual') THEN
+    RAISE EXCEPTION 'Unsupported payment provider';
+  END IF;
+
   FOR item_record IN
     SELECT * FROM jsonb_to_recordset(p_order->'items') AS item(
       id text,
@@ -1105,7 +1111,7 @@ BEGIN
     id, "orderId", provider, status, amount, currency, "createdAt"
   )
   VALUES (
-    p_order->'payment'->>'id', order_id, 'stripe', 'PENDING',
+    p_order->'payment'->>'id', order_id, payment_provider, 'PENDING',
     (p_order->'payment'->>'amount')::numeric,
     p_order->'payment'->>'currency',
     NOW()
@@ -1117,6 +1123,22 @@ $$;
 
 REVOKE ALL ON FUNCTION public.create_checkout_order(jsonb) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.create_checkout_order(jsonb) TO service_role;
+
+CREATE OR REPLACE FUNCTION public.create_manual_order(p_order jsonb)
+RETURNS text
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+BEGIN
+  RETURN public.create_checkout_order(
+    jsonb_set(p_order, '{payment,provider}', '"manual"'::jsonb, true)
+  );
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.create_manual_order(jsonb) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.create_manual_order(jsonb) TO service_role;
 
 CREATE OR REPLACE FUNCTION public.reconcile_stripe_order(
   p_order_id text,

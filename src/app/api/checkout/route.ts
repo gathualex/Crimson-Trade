@@ -5,7 +5,7 @@ import { z } from "zod";
 import { auth } from "@/auth";
 import { calculateOrderTotals } from "@/lib/commerce";
 import { allowRequest } from "@/lib/rate-limit";
-import { stripeClient } from "@/lib/payments/stripe";
+import { isStripePaymentsEnabled, stripeClient } from "@/lib/payments/stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 const addressSchema = z.object({
@@ -28,7 +28,7 @@ const checkoutSchema = z.object({
   })).min(1).max(30).refine((items) => new Set(items.map((item) => item.slug)).size === items.length),
   billingAddress: addressSchema,
   shippingAddress: addressSchema,
-  shippingMethodId: z.string().uuid(),
+  shippingMethodId: z.string().uuid().optional(),
   deliveryInstructions: z.string().max(2000).optional(),
 });
 
@@ -51,11 +51,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Too many checkout attempts. Please try again later." }, { status: 429 });
   }
 
-  const stripe = stripeClient();
-  if (!stripe) {
-    return NextResponse.json({ error: "Secure online payment is not configured. Please request a wholesale quote." }, { status: 503 });
+  const stripePaymentsEnabled = isStripePaymentsEnabled();
+  const stripe = stripePaymentsEnabled ? stripeClient() : undefined;
+  if (stripePaymentsEnabled && !stripe) {
+    return NextResponse.json({ error: "Online payment is enabled but not fully configured." }, { status: 503 });
   }
-  if (!process.env.NEXT_PUBLIC_SITE_URL) {
+  if (stripe && !process.env.NEXT_PUBLIC_SITE_URL) {
     return NextResponse.json({ error: "The production site URL is not configured." }, { status: 503 });
   }
   if (!process.env.SUPABASE_SECRET_KEY) {
@@ -70,11 +71,13 @@ export async function POST(request: Request) {
   const email = session?.user.email || parsed.data.email.toLowerCase();
   const supabase = createAdminClient();
 
-  const [settingsResult, shippingResult, productsResult] = await Promise.all([
+  const [settingsResult, productsResult] = await Promise.all([
     supabase.from("WebsiteSettings").select("currency,taxRate").eq("id", "default").maybeSingle(),
-    supabase.from("ShippingMethod").select("id,name,price,active").eq("id", shippingMethodId).eq("active", true).maybeSingle(),
     supabase.from("Product").select("id,slug,name,lotNumber,price,verifiedInventory,restrictedCountries").in("slug", items.map((item) => item.slug)).eq("active", true).eq("salesEnabled", true),
   ]);
+  const shippingResult = shippingMethodId
+    ? await supabase.from("ShippingMethod").select("id,name,price,active").eq("id", shippingMethodId).eq("active", true).maybeSingle()
+    : { data: null, error: null };
   if (settingsResult.error || shippingResult.error || productsResult.error) {
     console.error("Could not load checkout data", settingsResult.error?.message, shippingResult.error?.message, productsResult.error?.message);
     return NextResponse.json({ error: "Checkout is temporarily unavailable." }, { status: 503 });
@@ -83,7 +86,13 @@ export async function POST(request: Request) {
   const settings = settingsResult.data;
   const shippingMethod = shippingResult.data;
   const products = productsResult.data as CheckoutProduct[];
-  if (!shippingMethod || shippingMethod.price === null) {
+  if (stripe && !shippingMethodId) {
+    return NextResponse.json({ error: "Select a shipping method with a confirmed price before online payment." }, { status: 400 });
+  }
+  if (shippingMethodId && !shippingMethod) {
+    return NextResponse.json({ error: "The selected shipping method is unavailable." }, { status: 400 });
+  }
+  if (stripe && shippingMethod?.price === null) {
     return NextResponse.json({ error: "The selected shipping method requires a confirmed freight quote." }, { status: 400 });
   }
   if (products.length !== items.length) {
@@ -124,7 +133,9 @@ export async function POST(request: Request) {
         availableQuantity: line.availableQuantity,
       })),
       Number(settings?.taxRate ?? 0),
-      Math.round(Number(shippingMethod.price) * 100),
+      shippingMethod?.price === null || !shippingMethod
+        ? 0
+        : Math.round(Number(shippingMethod.price) * 100),
     );
   } catch (error) {
     return NextResponse.json({ error: error instanceof Error ? error.message : "Order details are invalid." }, { status: 400 });
@@ -158,13 +169,21 @@ export async function POST(request: Request) {
       id: randomUUID(),
       amount: totals.totalCents / 100,
       currency,
+      provider: stripe ? "stripe" : "manual",
     },
   };
 
-  const { error: orderError } = await supabase.rpc("create_checkout_order", { p_order: orderPayload });
+  const { error: orderError } = await supabase.rpc(
+    stripe ? "create_checkout_order" : "create_manual_order",
+    { p_order: orderPayload },
+  );
   if (orderError) {
     console.error("Could not reserve checkout inventory", orderError.message);
     return NextResponse.json({ error: "The selected inventory is no longer available. Review your cart and try again." }, { status: 409 });
+  }
+
+  if (!stripe) {
+    return NextResponse.json({ orderNumber, placed: true, paymentPending: true }, { status: 201 });
   }
 
   let checkoutSession: Stripe.Checkout.Session | null = null;
@@ -177,7 +196,7 @@ export async function POST(request: Request) {
         product_data: { name: `${line.product.name} · ${line.product.lotNumber}` },
       },
     }));
-    if (totals.shippingCents > 0) {
+    if (totals.shippingCents > 0 && shippingMethod) {
       lineItems.push({
         quantity: 1,
         price_data: {

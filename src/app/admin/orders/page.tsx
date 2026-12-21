@@ -21,19 +21,22 @@ export default async function AdminOrders() {
 
   const orderIds = orders.map((order) => order.id);
   const userIds = [...new Set(orders.map((order) => order.userId).filter((id): id is string => Boolean(id)))];
-  const [usersResult, itemsResult, shipmentsResult] = await Promise.all([
+  const [usersResult, itemsResult, shipmentsResult, paymentsResult] = await Promise.all([
     userIds.length ? supabase.from("User").select("id,name,email").in("id", userIds) : Promise.resolve({ data: [], error: null }),
     orderIds.length ? supabase.from("OrderItem").select("id,orderId").in("orderId", orderIds) : Promise.resolve({ data: [], error: null }),
     orderIds.length ? supabase.from("Shipment").select("orderId,carrier,trackingNumber").in("orderId", orderIds) : Promise.resolve({ data: [], error: null }),
+    orderIds.length ? supabase.from("Payment").select("orderId,provider,status").in("orderId", orderIds) : Promise.resolve({ data: [], error: null }),
   ]);
   if (usersResult.error) throw new Error(`Could not load customer accounts for orders: ${usersResult.error.message}`);
   if (itemsResult.error) throw new Error(`Could not count order items: ${itemsResult.error.message}`);
   if (shipmentsResult.error) throw new Error(`Could not load shipments: ${shipmentsResult.error.message}`);
+  if (paymentsResult.error) throw new Error(`Could not load payment status: ${paymentsResult.error.message}`);
 
   const usersById = new Map(usersResult.data.map((user) => [user.id, user]));
   const itemCounts = new Map<string, number>();
   for (const item of itemsResult.data) itemCounts.set(item.orderId, (itemCounts.get(item.orderId) ?? 0) + 1);
   const shipmentsByOrder = new Map(shipmentsResult.data.map((shipment) => [shipment.orderId, shipment]));
+  const paymentsByOrder = new Map(paymentsResult.data.map((payment) => [payment.orderId, payment]));
 
   return (
     <section className="wrap admin-page">
@@ -50,10 +53,11 @@ export default async function AdminOrders() {
               ? <p><Link href={`/admin/customers/${order.userId}`}>{usersById.get(order.userId)?.email} · View customer account</Link></p>
               : <p>Guest checkout · no customer account is linked.</p>}
             <p>{itemCounts.get(order.id) ?? 0} order line(s) · {order.currency} {Number(order.total).toFixed(2)}</p>
+            {paymentsByOrder.get(order.id)?.provider === "manual" && <p><b>Payment:</b> Not collected. Confirm shipping costs before finalizing.</p>}
             {shipmentsByOrder.get(order.id)?.trackingNumber && <p><b>Tracking:</b> {shipmentsByOrder.get(order.id)?.carrier} · {shipmentsByOrder.get(order.id)?.trackingNumber}</p>}
           </article>
         ))}
-        {!orders.length && <div className="empty-state"><h2>No orders yet.</h2><p>Orders will appear after verified checkout is enabled.</p></div>}
+        {!orders.length && <div className="empty-state"><h2>No orders yet.</h2><p>Orders will appear here after customers submit them.</p></div>}
       </div>
     </section>
   );

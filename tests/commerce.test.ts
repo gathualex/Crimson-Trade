@@ -1,10 +1,13 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { normalizeCompanyName } from "../src/lib/brand";
 import { complimentaryPipetteProducts, dropperPipetteLots, lotImages } from "../src/lib/catalog";
 import { calculateOrderTotals } from "../src/lib/commerce";
 import { isProductReviewSchemaMissing } from "../src/lib/product-reviews";
 import { allowRequest } from "../src/lib/rate-limit";
 import { getSafeRedirectPath } from "../src/lib/safe-redirect";
+import { isStripePaymentsEnabled } from "../src/lib/payments/stripe";
+
+afterEach(() => vi.unstubAllEnvs());
 
 describe("product review schema detection", () => {
   it("recognizes missing relations reported by PostgREST and PostgreSQL", () => {
@@ -29,6 +32,15 @@ describe("post-authentication redirect safety", () => {
     expect(getSafeRedirectPath("/contact-us?product=lot-a")).toBe("/contact-us?product=lot-a");
     expect(getSafeRedirectPath("https://example.com")).toBe("/my-account");
     expect(getSafeRedirectPath("//example.com")).toBe("/my-account");
+  });
+});
+
+describe("payment processing switch", () => {
+  it("keeps payment collection disabled unless explicitly enabled", () => {
+    vi.stubEnv("PAYMENT_PROCESSING_ENABLED", "");
+    expect(isStripePaymentsEnabled()).toBe(false);
+    vi.stubEnv("PAYMENT_PROCESSING_ENABLED", "true");
+    expect(isStripePaymentsEnabled()).toBe(true);
   });
 });
 

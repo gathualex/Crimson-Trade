@@ -8,9 +8,12 @@ import {
   PackageCheck,
   Truck,
 } from "lucide-react";
+import { auth } from "@/auth";
 export const instant = false;
 
 export default async function Home() {
+  const session = await auth();
+  const accountName = session?.user.name || session?.user.email;
   return (
     <>
       <section className="home-hero">
@@ -30,9 +33,14 @@ export default async function Home() {
               Factory cases, pallet orders, and dependable inventory for
               qualified business customers.
             </p>
+            {accountName && (
+              <p className="home-signed-in" role="status">
+                <BadgeCheck size={16} /> You’re signed in as <b>{accountName}</b>
+              </p>
+            )}
             <div className="home-hero-actions">
               <Link href="/shop" className="button button-primary">
-                View wholesale lots <ArrowRight size={16} />
+                {accountName ? "Continue shopping" : "View wholesale lots"} <ArrowRight size={16} />
               </Link>
               <Link href="/contact-us" className="home-contact-link">
                 Contact sales

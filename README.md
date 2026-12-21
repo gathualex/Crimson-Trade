@@ -7,6 +7,7 @@ CrimsonTrendz is a TypeScript wholesale storefront built with the Next.js App Ro
 - Responsive homepage, database-backed catalog, product/category routes, search, filters, sorting and pagination.
 - Guest inquiry cart persisted in browser storage; cart contents can be sent to the inquiry form.
 - Contact inquiries require a signed-in customer account, are validated with Zod, rate limited, stored against the customer's account, and optionally emailed to administrators through Resend. Rate limits use Upstash Redis when configured and fall back to process-local limits otherwise.
+- Customers can submit pending orders before payment integration is configured. The order and inventory reservation are recorded for admin review; payment is not collected, and unpriced shipping is confirmed separately.
 - Supabase Auth email/password sign-in, instantly confirmed customer account creation without a signup verification email, password recovery, optional Google OAuth, customer order history and role-based admin protection. A database trigger links Supabase identities to customer records.
 - Admin dashboard for customer accounts, email-verification status and linked orders/inquiries, plus product/category management, inquiry status, order status, flat shipping methods and business/contact settings.
 - Stripe Checkout session creation from server-read prices, server-side tax/shipping totals, product sales/destination guards, inventory reservation, and signed webhook reconciliation.
@@ -48,6 +49,8 @@ For an existing database, run [`supabase/product-reviews.sql`](./supabase/produc
 
 For an existing database, run [`supabase/purchased-reviews-account-required.sql`](./supabase/purchased-reviews-account-required.sql) after the base setup and after `product-reviews.sql` (if that file is needed). It restricts reviews to products from the customer's own confirmed orders and requires an authenticated account to insert inquiries. New databases already get these policies from `setup.sql`.
 
+For an existing database, run [`supabase/manual-orders.sql`](./supabase/manual-orders.sql) after the base setup to enable order submissions when Stripe is not configured. Orders remain pending and do not collect payment; the migration lets the order RPC record whether payment is manual or Stripe. New databases already include this support in `setup.sql`.
+
 For an existing database, run [`supabase/rename-brand.sql`](./supabase/rename-brand.sql) to change the default website name from Crimson Trade to CrimsonTrendz.
 
 The `SUPABASE_SECRET_KEY` is required for server-side account creation and the optional `db:seed` command; the setup SQL already inserts the sample catalog. Keep it server-only and never use a `NEXT_PUBLIC_` prefix.
@@ -68,7 +71,7 @@ Use the exact registered account email. Admin role changes are intentionally una
 ## Optional service credentials
 
 - Set `EMAIL_PROVIDER=resend`, `EMAIL_API_KEY`, `EMAIL_FROM` and `ADMIN_NOTIFICATION_EMAIL` for inquiry alerts. Supabase Auth sends password recovery emails; account registration does not send verification emails.
-- Set `PAYMENT_PROVIDER=stripe`, `PAYMENT_SECRET_KEY` and `PAYMENT_WEBHOOK_SECRET` for Stripe Checkout. Configure a Stripe webhook at `/api/payments/stripe/webhook` for `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, and `checkout.session.expired`.
+- Stripe payments are disabled by default so customers can submit pending orders without paying online. Set `PAYMENT_PROCESSING_ENABLED=true`, `PAYMENT_PROVIDER=stripe`, `PAYMENT_SECRET_KEY` and `PAYMENT_WEBHOOK_SECRET` when ready to activate Stripe Checkout. Configure a Stripe webhook at `/api/payments/stripe/webhook` for `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, and `checkout.session.expired`.
 - Set the server-only `SUPABASE_SECRET_KEY` for instant-confirmed account creation and Stripe checkout/webhooks. Set `NEXT_PUBLIC_SITE_URL` when enabling Stripe checkout.
 - Configure Google as an Auth provider in Supabase, then set `NEXT_PUBLIC_SUPABASE_GOOGLE_ENABLED=true` to show the Google sign-in option.
 - Set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` for distributed rate limiting across application instances.

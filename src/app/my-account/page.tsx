@@ -230,6 +230,7 @@ async function AccountContent() {
           <h3>{session.user.name || "Your profile"}</h3>
           <p>{session.user.email}</p>
           <p>Role: {session.user.role.toLowerCase()}</p>
+          <Link className="button button-primary full-button" href="/shop">Continue shopping</Link>
           <AccountSignOutButton />
         </aside>
       </section>
