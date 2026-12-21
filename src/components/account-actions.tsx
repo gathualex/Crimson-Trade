@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 type Mode = "register" | "forgot" | "reset";
 
 const messages = {
-  register: { title: "Create a customer account", button: "Send verification email" },
+  register: { title: "Create a customer account", button: "Create account" },
   forgot: { title: "Reset your password", button: "Send reset link" },
   reset: { title: "Choose a new password", button: "Update password" },
 };
@@ -56,6 +56,11 @@ export function AccountActionForm({
       const result = await response.json() as { message?: string; error?: string };
       if (!response.ok) throw new Error(result.error || "Could not complete the request.");
       setNotice(result.message || "Done.");
+      if (mode === "register") {
+        router.replace("/my-account");
+        router.refresh();
+        return;
+      }
       if (mode === "reset") setTimeout(() => router.push("/my-account"), 1200);
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Could not complete the request.");

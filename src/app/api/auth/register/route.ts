@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { allowRequest } from "@/lib/rate-limit";
 
@@ -31,26 +32,23 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Check your details. Use a password with at least 12 characters." }, { status: 400 });
   }
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || new URL(request.url).origin;
-  const parsedSiteUrl = z.url().safeParse(siteUrl);
-  if (!parsedSiteUrl.success || !process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL
+    || !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+    || !process.env.SUPABASE_SECRET_KEY) {
     return NextResponse.json({
-      error: "Account registration requires Supabase Auth to be configured.",
+      error: "Account creation is temporarily unavailable. Please try again later.",
     }, { status: 503 });
   }
 
-  const callbackUrl = new URL("/auth/callback?next=/my-account", parsedSiteUrl.data).toString();
-  const supabase = await createClient();
-  const { error } = await supabase.auth.signUp({
-    email: parsed.data.email.toLowerCase(),
+  const email = parsed.data.email.toLowerCase();
+  const { error } = await createAdminClient().auth.admin.createUser({
+    email,
     password: parsed.data.password,
-    options: {
-      emailRedirectTo: callbackUrl,
-      data: {
-        name: parsed.data.name,
-        company: parsed.data.company,
-        phone: parsed.data.phone,
-      },
+    email_confirm: true,
+    user_metadata: {
+      name: parsed.data.name,
+      company: parsed.data.company,
+      phone: parsed.data.phone,
     },
   });
 
@@ -58,13 +56,26 @@ export async function POST(request: Request) {
     console.error("Supabase account registration failed", {
       code: error.code,
       status: error.status,
-      message: error.message,
     });
-    const message = error.message.toLowerCase().includes("email rate limit exceeded")
-      ? "We couldn't send a verification email right now. Please try again later."
-      : "We couldn't create your account. Please check your details and try again.";
-    return NextResponse.json({ error: message }, { status: 400 });
+    return NextResponse.json({
+      error: "We couldn't create your account. Check your details or sign in if you already have an account.",
+    }, { status: 400 });
   }
 
-  return NextResponse.json({ message: "Check your email for an account verification link." }, { status: 202 });
+  const supabase = await createClient();
+  const { error: signInError } = await supabase.auth.signInWithPassword({
+    email,
+    password: parsed.data.password,
+  });
+  if (signInError) {
+    console.error("New Supabase account could not be signed in automatically", {
+      code: signInError.code,
+      status: signInError.status,
+    });
+    return NextResponse.json({
+      error: "Your account was created, but automatic sign-in didn't complete. Please sign in with your new credentials.",
+    }, { status: 500 });
+  }
+
+  return NextResponse.json({ message: "Account created. Redirecting to your account." }, { status: 201 });
 }

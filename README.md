@@ -7,7 +7,7 @@ CrimsonTrendz is a TypeScript wholesale storefront built with the Next.js App Ro
 - Responsive homepage, database-backed catalog, product/category routes, search, filters, sorting and pagination.
 - Guest inquiry cart persisted in browser storage; cart contents can be sent to the inquiry form.
 - Contact inquiries validated with Zod, rate limited, stored in Supabase Postgres, and optionally emailed to administrators through Resend. Rate limits use Upstash Redis when configured and fall back to process-local limits otherwise.
-- Supabase Auth email/password sign-in, email confirmation, password recovery, optional Google OAuth, customer order history and role-based admin protection. A database trigger links verified Supabase identities to customer records.
+- Supabase Auth email/password sign-in, instantly confirmed customer account creation without a signup verification email, password recovery, optional Google OAuth, customer order history and role-based admin protection. A database trigger links Supabase identities to customer records.
 - Admin dashboard for customer accounts, email-verification status and linked orders/inquiries, plus product/category management, inquiry status, order status, flat shipping methods and business/contact settings.
 - Stripe Checkout session creation from server-read prices, server-side tax/shipping totals, product sales/destination guards, inventory reservation, and signed webhook reconciliation.
 - Supabase schema setup with row-level security, customer/admin policies, account-sync triggers and transactional payment functions.
@@ -27,10 +27,11 @@ Confirm business identity, product specifications, lawful distribution and label
 - A Supabase project
 - npm
 
-1. Add the two required values to `.env.local`:
+1. Add the Supabase values to `.env.local`:
    ```text
    NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
+   SUPABASE_SECRET_KEY=your-server-only-secret-key
    ```
 2. In the Supabase SQL Editor, run the complete [`supabase/setup.sql`](./supabase/setup.sql) file once. It creates the tables, row-level security policies, auth triggers, payment functions, and disabled sample catalog.
 3. Install dependencies with `npm install`.
@@ -46,11 +47,11 @@ For an existing database, run [`supabase/product-reviews.sql`](./supabase/produc
 
 For an existing database, run [`supabase/rename-brand.sql`](./supabase/rename-brand.sql) to change the default website name from Crimson Trade to CrimsonTrendz.
 
-The optional `db:seed` command uses `SUPABASE_SECRET_KEY`; the setup SQL already inserts the sample catalog. Keep any Supabase secret key server-only and never use a `NEXT_PUBLIC_` prefix.
+The `SUPABASE_SECRET_KEY` is required for server-side account creation and the optional `db:seed` command; the setup SQL already inserts the sample catalog. Keep it server-only and never use a `NEXT_PUBLIC_` prefix.
 
 ## First administrator
 
-Create and verify the account through `/my-account/register`, then promote it in the Supabase SQL Editor before using `/admin`:
+Create the account through `/my-account/register`, then promote it in the Supabase SQL Editor before using `/admin`:
 
 ```sql
 UPDATE public."User"
@@ -59,13 +60,13 @@ WHERE email = LOWER('admin@yourdomain.example')
   AND "emailVerified" IS NOT NULL;
 ```
 
-Use the exact verified account email after signing up. Admin role changes are intentionally unavailable through public registration or customer-facing account screens.
+Use the exact registered account email. Admin role changes are intentionally unavailable through public registration or customer-facing account screens.
 
 ## Optional service credentials
 
-- Set `EMAIL_PROVIDER=resend`, `EMAIL_API_KEY`, `EMAIL_FROM` and `ADMIN_NOTIFICATION_EMAIL` for inquiry alerts. Supabase Auth sends account verification and password recovery emails.
+- Set `EMAIL_PROVIDER=resend`, `EMAIL_API_KEY`, `EMAIL_FROM` and `ADMIN_NOTIFICATION_EMAIL` for inquiry alerts. Supabase Auth sends password recovery emails; account registration does not send verification emails.
 - Set `PAYMENT_PROVIDER=stripe`, `PAYMENT_SECRET_KEY` and `PAYMENT_WEBHOOK_SECRET` for Stripe Checkout. Configure a Stripe webhook at `/api/payments/stripe/webhook` for `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, and `checkout.session.expired`.
-- Set the server-only `SUPABASE_SECRET_KEY` and `NEXT_PUBLIC_SITE_URL` when enabling Stripe checkout/webhooks; these are not needed for Supabase Auth, inquiries, or admin reads and writes.
+- Set the server-only `SUPABASE_SECRET_KEY` for instant-confirmed account creation and Stripe checkout/webhooks. Set `NEXT_PUBLIC_SITE_URL` when enabling Stripe checkout.
 - Configure Google as an Auth provider in Supabase, then set `NEXT_PUBLIC_SUPABASE_GOOGLE_ENABLED=true` to show the Google sign-in option.
 - Set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` for distributed rate limiting across application instances.
 - Set the WhatsApp number and message in Admin → Website settings (or use the environment fallback).

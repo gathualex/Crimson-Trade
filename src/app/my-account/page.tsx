@@ -53,7 +53,7 @@ async function AccountContent() {
             showOptionalDetails={false}
           >
             <p className="account-register-intro">Create an account to keep your details and order history together.</p>
-            <p className="account-register-note">We’ll email you a link to verify your account.</p>
+            <p className="account-register-note">Create your account and go straight to your account page—no email verification needed.</p>
           </AccountActionForm>
         </section>
       </div>

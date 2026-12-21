@@ -1,8 +1,10 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { io } from "next/cache";
 import { getSupabaseConfig } from "./config";
 
 export async function createClient() {
+  await io();
   const { url, publishableKey } = getSupabaseConfig();
   const cookieStore = await cookies();
 
