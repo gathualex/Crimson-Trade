@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
+import { getSafeRedirectPath } from "@/lib/safe-redirect";
 
 export function AccountLoginForm() {
   const [notice, setNotice] = useState("");
@@ -30,7 +31,7 @@ export function AccountLoginForm() {
         return;
       }
 
-      router.replace("/my-account");
+      router.replace(getSafeRedirectPath(searchParams.get("next")));
       router.refresh();
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Could not sign in. Please try again.");
@@ -46,7 +47,9 @@ export function AccountLoginForm() {
       const supabase = createClient();
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
-        options: { redirectTo: `${window.location.origin}/auth/callback?next=/my-account` },
+        options: {
+          redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(getSafeRedirectPath(searchParams.get("next")))}`,
+        },
       });
       if (error) setNotice("Could not start Google sign-in. Check the Supabase provider configuration.");
     } catch (error) {

@@ -48,7 +48,7 @@ export function ProductReviewForm({
   }
 
   if (!availableProducts.length) {
-    return <p className="review-empty">{products.length ? "You’ve reviewed all available products." : "There are no products available to review yet."}</p>;
+    return <p className="review-empty">{products.length ? "You’ve reviewed all eligible products." : "Products from your confirmed orders will appear here for review."}</p>;
   }
 
   return (

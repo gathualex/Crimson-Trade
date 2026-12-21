@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/auth";
-import { isProductReviewSchemaMissing } from "@/lib/product-reviews";
+import { isProductReviewSchemaMissing, reviewEligibleOrderStatuses } from "@/lib/product-reviews";
 import { createClient } from "@/lib/supabase/server";
 import { allowRequest } from "@/lib/rate-limit";
 
@@ -52,6 +52,34 @@ export async function POST(request: Request) {
   }
   if (!product) {
     return NextResponse.json({ error: "That product is no longer available for review." }, { status: 404 });
+  }
+
+  const { data: orders, error: ordersError } = await supabase
+    .from("Order")
+    .select("id")
+    .eq("userId", session.user.id)
+    .in("status", [...reviewEligibleOrderStatuses]);
+  if (ordersError) {
+    console.error("Could not check review order history", ordersError.message);
+    return NextResponse.json({ error: "We couldn’t verify your order history. Please try again." }, { status: 503 });
+  }
+  if (!orders?.length) {
+    return NextResponse.json({ error: "Only products from confirmed orders can be reviewed." }, { status: 403 });
+  }
+
+  const { data: purchasedItem, error: purchaseError } = await supabase
+    .from("OrderItem")
+    .select("id")
+    .eq("productId", product.id)
+    .in("orderId", orders.map((order) => order.id))
+    .limit(1)
+    .maybeSingle();
+  if (purchaseError) {
+    console.error("Could not verify product purchase for review", purchaseError.message);
+    return NextResponse.json({ error: "We couldn’t verify your order history. Please try again." }, { status: 503 });
+  }
+  if (!purchasedItem) {
+    return NextResponse.json({ error: "You can review products from your confirmed orders only." }, { status: 403 });
   }
 
   const now = new Date().toISOString();

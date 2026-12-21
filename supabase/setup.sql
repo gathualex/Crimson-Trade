@@ -641,6 +641,8 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE
   public."HomepageSection"
 TO anon, authenticated;
 
+REVOKE INSERT ON TABLE public."Inquiry" FROM anon;
+
 CREATE POLICY user_read_self_or_admin ON public."User"
   FOR SELECT TO authenticated
   USING ("supabaseUserId" = (SELECT auth.uid())::text OR (SELECT public.is_admin()));
@@ -769,9 +771,6 @@ CREATE POLICY shipment_admin_manage ON public."Shipment"
   USING ((SELECT public.is_admin()))
   WITH CHECK ((SELECT public.is_admin()));
 
-CREATE POLICY inquiry_insert_guest ON public."Inquiry"
-  FOR INSERT TO anon
-  WITH CHECK ("userId" IS NULL AND "privacyConsent");
 CREATE POLICY inquiry_read_owner_or_admin ON public."Inquiry"
   FOR SELECT TO authenticated
   USING (
@@ -782,7 +781,8 @@ CREATE POLICY inquiry_read_owner_or_admin ON public."Inquiry"
 CREATE POLICY inquiry_insert_customer ON public."Inquiry"
   FOR INSERT TO authenticated
   WITH CHECK (
-    ("userId" IS NULL OR "userId" = (SELECT public.current_user_id()))
+    "userId" = (SELECT public.current_user_id())
+    AND LOWER(email) = LOWER((SELECT auth.jwt() ->> 'email'))
     AND "privacyConsent"
   );
 CREATE POLICY inquiry_admin_manage ON public."Inquiry"
@@ -812,6 +812,14 @@ CREATE POLICY product_review_insert_customer ON public."ProductReview"
       FROM public."Product" AS product
       WHERE product.id = "ProductReview"."productId"
         AND product.active
+    )
+    AND EXISTS (
+      SELECT 1
+      FROM public."OrderItem" AS order_item
+      JOIN public."Order" AS customer_order ON customer_order.id = order_item."orderId"
+      WHERE order_item."productId" = "ProductReview"."productId"
+        AND customer_order."userId" = (SELECT public.current_user_id())
+        AND customer_order.status IN ('PAID', 'PROCESSING', 'COMPLETED')
     )
   );
 CREATE POLICY product_review_admin_manage ON public."ProductReview"

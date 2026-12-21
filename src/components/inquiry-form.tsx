@@ -97,11 +97,13 @@ function getInquiryProductTitle(item:typeof products[number]){
 export function InquiryForm({
   product = "",
   cart = "",
+  user,
   whatsappNumber,
   whatsappMessage,
 }: {
   product?: string;
   cart?: string;
+  user: { name: string | null; email: string };
   whatsappNumber: string;
   whatsappMessage: string;
 }) {
@@ -113,6 +115,8 @@ export function InquiryForm({
       type: "General wholesale question",
       product: product || cart,
       message: cart ? `Please quote the following: ${cart}` : "",
+      name: user.name || "",
+      email: user.email,
       privacyConsent: false,
     },
   });
@@ -171,7 +175,7 @@ export function InquiryForm({
           </div>
           <label>Your name *<input {...register("name")}/>{errors.name && <small>{errors.name.message}</small>}</label>
           <label>Company<input {...register("company")}/></label>
-          <label>Email *<input type="email" {...register("email")}/>{errors.email && <small>{errors.email.message}</small>}</label>
+          <label>Email *<input type="email" readOnly {...register("email")}/><small>Using the email on your customer account.</small>{errors.email && <small>{errors.email.message}</small>}</label>
           <label>Phone<input {...register("phone")}/></label>
           <label className="span-two">Estimated quantity<input {...register("estimatedQuantity")} placeholder="e.g. 2 cases or 1 pallet"/></label>
           <label className="span-two">Message *<textarea rows={5} {...register("message")} placeholder="Tell us what you need"/>{errors.message && <small>{errors.message.message}</small>}</label>

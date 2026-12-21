@@ -4,6 +4,7 @@ import { complimentaryPipetteProducts, dropperPipetteLots, lotImages } from "../
 import { calculateOrderTotals } from "../src/lib/commerce";
 import { isProductReviewSchemaMissing } from "../src/lib/product-reviews";
 import { allowRequest } from "../src/lib/rate-limit";
+import { getSafeRedirectPath } from "../src/lib/safe-redirect";
 
 describe("product review schema detection", () => {
   it("recognizes missing relations reported by PostgREST and PostgreSQL", () => {
@@ -20,6 +21,14 @@ describe("website brand normalization", () => {
     expect(normalizeCompanyName("Crimson Trade")).toBe("CrimsonTrendz");
     expect(normalizeCompanyName("  Crimson Trade  ")).toBe("CrimsonTrendz");
     expect(normalizeCompanyName("Custom Wholesale Co")).toBe("Custom Wholesale Co");
+  });
+});
+
+describe("post-authentication redirect safety", () => {
+  it("allows local paths but rejects external destinations", () => {
+    expect(getSafeRedirectPath("/contact-us?product=lot-a")).toBe("/contact-us?product=lot-a");
+    expect(getSafeRedirectPath("https://example.com")).toBe("/my-account");
+    expect(getSafeRedirectPath("//example.com")).toBe("/my-account");
   });
 });
 

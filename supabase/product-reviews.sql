@@ -48,6 +48,8 @@ GRANT UPDATE (status, "updatedAt")
 DROP POLICY IF EXISTS product_review_read_approved_or_owner_or_admin ON public."ProductReview";
 DROP POLICY IF EXISTS product_review_insert_customer ON public."ProductReview";
 DROP POLICY IF EXISTS product_review_admin_manage ON public."ProductReview";
+DROP POLICY IF EXISTS inquiry_insert_guest ON public."Inquiry";
+DROP POLICY IF EXISTS inquiry_insert_customer ON public."Inquiry";
 
 CREATE POLICY product_review_read_approved_or_owner_or_admin ON public."ProductReview"
   FOR SELECT TO anon, authenticated
@@ -67,6 +69,14 @@ CREATE POLICY product_review_insert_customer ON public."ProductReview"
       WHERE product.id = "ProductReview"."productId"
         AND product.active
     )
+    AND EXISTS (
+      SELECT 1
+      FROM public."OrderItem" AS order_item
+      JOIN public."Order" AS customer_order ON customer_order.id = order_item."orderId"
+      WHERE order_item."productId" = "ProductReview"."productId"
+        AND customer_order."userId" = (SELECT public.current_user_id())
+        AND customer_order.status IN ('PAID', 'PROCESSING', 'COMPLETED')
+    )
   );
 CREATE POLICY product_review_admin_manage ON public."ProductReview"
   FOR ALL TO authenticated
@@ -74,6 +84,16 @@ CREATE POLICY product_review_admin_manage ON public."ProductReview"
   WITH CHECK ((SELECT public.is_admin()));
 
 DROP POLICY IF EXISTS inquiry_read_owner_or_admin ON public."Inquiry";
+CREATE POLICY inquiry_insert_customer ON public."Inquiry"
+  FOR INSERT TO authenticated
+  WITH CHECK (
+    "userId" = (SELECT public.current_user_id())
+    AND LOWER(email) = LOWER((SELECT auth.jwt() ->> 'email'))
+    AND "privacyConsent"
+  );
+
+REVOKE INSERT ON TABLE public."Inquiry" FROM anon;
+
 CREATE POLICY inquiry_read_owner_or_admin ON public."Inquiry"
   FOR SELECT TO authenticated
   USING (

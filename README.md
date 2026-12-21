@@ -6,12 +6,13 @@ CrimsonTrendz is a TypeScript wholesale storefront built with the Next.js App Ro
 
 - Responsive homepage, database-backed catalog, product/category routes, search, filters, sorting and pagination.
 - Guest inquiry cart persisted in browser storage; cart contents can be sent to the inquiry form.
-- Contact inquiries validated with Zod, rate limited, stored in Supabase Postgres, and optionally emailed to administrators through Resend. Rate limits use Upstash Redis when configured and fall back to process-local limits otherwise.
+- Contact inquiries require a signed-in customer account, are validated with Zod, rate limited, stored against the customer's account, and optionally emailed to administrators through Resend. Rate limits use Upstash Redis when configured and fall back to process-local limits otherwise.
 - Supabase Auth email/password sign-in, instantly confirmed customer account creation without a signup verification email, password recovery, optional Google OAuth, customer order history and role-based admin protection. A database trigger links Supabase identities to customer records.
 - Admin dashboard for customer accounts, email-verification status and linked orders/inquiries, plus product/category management, inquiry status, order status, flat shipping methods and business/contact settings.
 - Stripe Checkout session creation from server-read prices, server-side tax/shipping totals, product sales/destination guards, inventory reservation, and signed webhook reconciliation.
 - Supabase schema setup with row-level security, customer/admin policies, account-sync triggers and transactional payment functions.
-- Signed-in customers' orders are linked to their account. An inquiry is linked only when it is submitted while signed in using that account's email; guest or mismatched-email inquiries stay unlinked rather than being assigned by email alone. Admins can review customer activity at `/admin/customers`.
+- Signed-in customers' orders and inquiries are linked to their account. Inquiry email is taken from the authenticated account, not trusted from the form. Admins can review customer activity at `/admin/customers`.
+- Customers can review only products included in their own paid, processing, or completed orders. The API and database policies both enforce purchase eligibility.
 - XML sitemap, robots.txt, metadata, structured product data, WhatsApp chat links and legal starter pages.
 - Vitest unit tests and Playwright browser tests for desktop and mobile Chromium.
 
@@ -44,6 +45,8 @@ If Supabase reports that `public.WebsiteSettings` is missing, first check whethe
 For an existing database where registration fails with `duplicate key value violates unique constraint "User_email_key"`, run [`supabase/fix-auth-user-email-conflict.sql`](./supabase/fix-auth-user-email-conflict.sql) in the SQL Editor. It updates the auth trigger to link verified Supabase identities to existing customer rows without replacing their role. Do not rerun the full setup script for this issue.
 
 For an existing database, run [`supabase/product-reviews.sql`](./supabase/product-reviews.sql) once to add customer reviews, moderation policies, and account-visible inquiry matching. Approved reviews appear on product pages. New databases already get these objects from `setup.sql`.
+
+For an existing database, run [`supabase/purchased-reviews-account-required.sql`](./supabase/purchased-reviews-account-required.sql) after the base setup and after `product-reviews.sql` (if that file is needed). It restricts reviews to products from the customer's own confirmed orders and requires an authenticated account to insert inquiries. New databases already get these policies from `setup.sql`.
 
 For an existing database, run [`supabase/rename-brand.sql`](./supabase/rename-brand.sql) to change the default website name from Crimson Trade to CrimsonTrendz.
 

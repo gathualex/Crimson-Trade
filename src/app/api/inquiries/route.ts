@@ -31,8 +31,12 @@ export async function POST(request: Request) {
     }
   }
 
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || request.headers.get("x-real-ip") || "unknown";
-  if (!await allowRequest(`inquiry:${ip}`, 5, 15 * 60 * 1000)) {
+  const session = await auth();
+  if (!session) {
+    return NextResponse.json({ error: "Please sign in or create an account before sending an inquiry." }, { status: 401 });
+  }
+
+  if (!await allowRequest(`inquiry:${session.user.id}`, 5, 15 * 60 * 1000)) {
     return NextResponse.json({ error: "Too many inquiries. Please try again later." }, { status: 429 });
   }
 
@@ -46,17 +50,13 @@ export async function POST(request: Request) {
   const parsed = inquirySchema.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: "Please check the required fields and try again." }, { status: 400 });
   try {
-    const session = await auth();
-    const linkedUserId = session?.user?.id && session.user.email?.toLowerCase() === parsed.data.email.toLowerCase()
-      ? session.user.id
-      : null;
-
     const supabase = await createClient();
     const inquiry = {
       id: randomUUID(),
       ...parsed.data,
-      email: parsed.data.email.toLowerCase(),
-      userId: linkedUserId,
+      name: session.user.name || parsed.data.name,
+      email: session.user.email.toLowerCase(),
+      userId: session.user.id,
     };
     const { error } = await supabase
       .from("Inquiry")

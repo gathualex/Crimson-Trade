@@ -623,6 +623,13 @@ img{max-width:100%}
 .contact-support-points{display:flex;flex-wrap:wrap;gap:10px;margin-top:23px}
 .contact-support-points span{padding:7px 12px;border:1px solid rgb(255 255 255 / 28%);border-radius:999px;color:#fff;font-size:12px}
 .contact-page-content{max-width:1200px;padding-top:38px;padding-bottom:90px}
+.contact-account-gate{display:grid;grid-template-columns:50px minmax(0,1fr);gap:20px;max-width:760px;padding:30px;border:1px solid var(--line);border-radius:var(--material-radius-panel);background:var(--surface);box-shadow:var(--material-elevation-1)}
+.contact-account-gate-icon{width:26px;height:26px;margin:4px auto;color:var(--red)}
+.contact-account-gate h2{margin:8px 0;font:400 27px/1.2 Georgia,serif}
+.contact-account-gate p{max-width:620px;margin:0;color:var(--muted);font-size:13px;line-height:1.7}
+.contact-account-gate .contact-account-selection{margin-top:13px;color:var(--ink);overflow-wrap:anywhere}
+.contact-account-actions{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 12px}
+.contact-account-gate small{color:var(--muted);font-size:11px}
 .contact-inquiry-layout{display:grid;grid-template-columns:minmax(0,728px) minmax(0,320px);justify-content:start;align-items:start;gap:32px}
 .contact-form-card{background:var(--surface);padding:34px 38px}
 .contact-form-card .form-heading .eyebrow{color:#00bfc9}
@@ -664,6 +671,9 @@ img{max-width:100%}
 @media(max-width:850px){.contact-inquiry-layout{grid-template-columns:minmax(0,1fr) 280px;gap:18px}.contact-form-card{padding:26px}.contact-side-column .contact-selection-card{padding:24px}}
 @media(max-width:650px){
   .contact-page-content{padding-top:26px;padding-bottom:65px}
+  .contact-account-gate{grid-template-columns:1fr;padding:22px 18px}
+  .contact-account-gate-icon{margin:0}
+  .contact-account-gate h2{font-size:24px}
   .contact-support-points{gap:7px}
   .contact-support-points span{font-size:11px}
   .contact-inquiry-layout{grid-template-columns:1fr}

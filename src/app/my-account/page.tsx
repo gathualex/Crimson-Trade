@@ -6,7 +6,7 @@ import { AccountActionForm } from "@/components/account-actions";
 import { AccountLoginForm, AccountSignOutButton } from "@/components/account-login-form";
 import { ProductReviewForm } from "@/components/product-review-form";
 import { ReviewSetupNotice } from "@/components/review-setup-notice";
-import { isProductReviewSchemaMissing } from "@/lib/product-reviews";
+import { isProductReviewSchemaMissing, reviewEligibleOrderStatuses } from "@/lib/product-reviews";
 import { createClient } from "@/lib/supabase/server";
 
 export const instant = false;
@@ -105,6 +105,19 @@ async function AccountContent() {
   if (productsResult.error) throw new Error(`Could not load reviewable products: ${productsResult.error.message}`);
 
   const orders = ordersResult.data;
+  const reviewableOrderIds = orders
+    .filter((order) => reviewEligibleOrderStatuses.includes(order.status))
+    .map((order) => order.id);
+  const orderItemsResult = reviewableOrderIds.length
+    ? await supabase
+      .from("OrderItem")
+      .select("productId")
+      .in("orderId", reviewableOrderIds)
+      .not("productId", "is", null)
+    : { data: [], error: null };
+  if (orderItemsResult.error) throw new Error(`Could not load eligible review products: ${orderItemsResult.error.message}`);
+
+  const purchasedProductIds = new Set(orderItemsResult.data.map((item) => item.productId).filter(Boolean));
   const inquiriesById = new Map(
     [...linkedInquiriesResult.data, ...emailInquiriesResult.data].map((inquiry) => [inquiry.id, inquiry]),
   );
@@ -113,7 +126,7 @@ async function AccountContent() {
     .slice(0, 30);
   const reviews = reviewsResult.data ?? [];
   const productsById = new Map(productsResult.data.map((product) => [product.id, product]));
-  const reviewProducts = productsResult.data.map((product) => ({
+  const reviewProducts = productsResult.data.filter((product) => purchasedProductIds.has(product.id)).map((product) => ({
     id: product.id,
     slug: product.slug,
     title: product.name,

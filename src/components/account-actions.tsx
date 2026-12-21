@@ -24,6 +24,7 @@ export function AccountActionForm({
   eyebrow = "CUSTOMER ACCOUNT",
   title,
   showOptionalDetails = true,
+  redirectTo = "/my-account",
   children,
 }: {
   mode: Mode;
@@ -31,6 +32,7 @@ export function AccountActionForm({
   eyebrow?: string;
   title?: string;
   showOptionalDetails?: boolean;
+  redirectTo?: string;
   children?: ReactNode;
 }) {
   const [notice, setNotice] = useState("");
@@ -57,7 +59,7 @@ export function AccountActionForm({
       if (!response.ok) throw new Error(result.error || "Could not complete the request.");
       setNotice(result.message || "Done.");
       if (mode === "register") {
-        router.replace("/my-account");
+        router.replace(redirectTo);
         router.refresh();
         return;
       }
