@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowLeft, ArrowRight, Check, Star, Truck } from "lucide-react";
-import { products } from "@/lib/catalog";
+import { dropperPipetteLots, products } from "@/lib/catalog";
 import { ReviewSetupNotice } from "@/components/review-setup-notice";
 import { isProductReviewSchemaMissing } from "@/lib/product-reviews";
 import { createClient } from "@/lib/supabase/server";
@@ -67,7 +67,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       <div className="product-detail">
         <div className="product-gallery">
           <div className="main-product-image">
-            <Image src={product.image} width={700} height={460} alt={product.title} priority />
+            <Image src={product.image} width={700} height={460} alt={dropperPipetteLots.has(product.lot) ? "3 ml dropper pipettes" : product.title} priority />
             <span className="product-tag">{product.category}</span>
           </div>
           <div className="image-caption">CRIMSONTRENDZ / WHOLESALE CATALOG</div>
@@ -97,6 +97,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             <div><span>Lot number</span><b>{product.lot}</b></div>
             <div><span>Category</span><b>{product.category}</b></div>
             <div><span>Order quantity</span><b>{product.quantity}</b></div>
+            {product.complimentaryProduct && <div><span>Complimentary product</span><b>{product.complimentaryProduct}</b></div>}
           </div>
         </div>
       </div>

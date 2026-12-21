@@ -3,15 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Minus, Plus, Trash2 } from "lucide-react";
-import { products, referenceLotPrices } from "@/lib/catalog";
+import { lotImages, products, referenceLotPrices } from "@/lib/catalog";
 import { setCart, useCart } from "@/lib/cart-store";
-
-const cartImages:Record<string,string>={
-  "Lot A":"/images/shop/lot-a.png","Lot B":"/images/shop/lot-b.png","Lot C":"/images/shop/lot-c.png",
-  "Lot D":"/images/shop/lot-d.png","Lot E":"/images/shop/lot-e.png","Lot F":"/images/shop/lot-f.png",
-  "Lot H":"/images/shop/lot-h.png","Lot 2H":"/images/shop/lot-2h.png",
-  "Lot P1":"/images/shop/lot-p1.png","Lot P2":"/images/shop/lot-p2.png","Lot P3":"/images/shop/lot-p3.png",
-};
 
 function formatPrice(amount: number) {
   return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(amount);
@@ -60,12 +53,13 @@ export default function CartPage() {
 
                   return (
                     <article className="cart-line" key={entry.slug}>
-                      <Image src={cartImages[product.lot]||product.image} width={84} height={84} alt={`Wholesale ${product.lot}`} />
+                      <Image src={lotImages[product.lot] || product.image} width={84} height={84} alt={`Wholesale ${product.lot}`} />
                       <div className="cart-item-info">
                         <span className="eyebrow">{product.lot} · {product.category}</span>
                         <h3>{product.title}</h3>
                         <span className="cart-unit-price">{price === undefined ? "Request pricing" : formatPrice(price)}</span>
                         <p>{product.quantity}</p>
+                        {product.complimentaryProduct && <p>Complimentary product: {product.complimentaryProduct}</p>}
                         <div className="qty-control">
                           <button aria-label="Decrease quantity" onClick={() => save(items.map((item) => item.slug === entry.slug ? { ...item, quantity: Math.max(1, item.quantity - 1) } : item))}><Minus size={14}/></button>
                           <span>{entry.quantity}</span>

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { normalizeCompanyName } from "../src/lib/brand";
+import { complimentaryPipetteProducts, dropperPipetteLots, lotImages } from "../src/lib/catalog";
 import { calculateOrderTotals } from "../src/lib/commerce";
 import { isProductReviewSchemaMissing } from "../src/lib/product-reviews";
 import { allowRequest } from "../src/lib/rate-limit";
@@ -19,6 +20,26 @@ describe("website brand normalization", () => {
     expect(normalizeCompanyName("Crimson Trade")).toBe("CrimsonTrendz");
     expect(normalizeCompanyName("  Crimson Trade  ")).toBe("CrimsonTrendz");
     expect(normalizeCompanyName("Custom Wholesale Co")).toBe("Custom Wholesale Co");
+  });
+});
+
+describe("dropper pipette lot images", () => {
+  it("uses the supplied photo only for the specified lots", () => {
+    const lots = ["Lot A", "Lot B", "Lot C", "Lot D", "Lot E", "Lot F", "Lot P1", "Lot P2", "Lot P3"];
+    expect([...dropperPipetteLots]).toEqual(lots);
+    for (const lot of lots) expect(lotImages[lot]).toBe("/images/shop/dropper-pipettes.jpeg");
+    expect(lotImages["Lot H"]).toBe("/images/shop/lot-h.png");
+    expect(complimentaryPipetteProducts).toEqual({
+      "Lot A": "100 PCS 3ML Dropper Pipettes",
+      "Lot B": "100 PCS 3ML Dropper Pipettes",
+      "Lot C": "200 PCS 3ML Dropper Pipettes",
+      "Lot D": "300 PCS 3ML Dropper Pipettes",
+      "Lot E": "300 PCS 3ML Dropper Pipettes",
+      "Lot F": "400 PCS 3ML Dropper Pipettes",
+      "Lot P1": "3000 PCS 3ML Dropper Pipettes",
+      "Lot P2": "5000 PCS 3ML Dropper Pipettes",
+      "Lot P3": "5000 PCS 3ML Dropper Pipettes",
+    });
   });
 });
 

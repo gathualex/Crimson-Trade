@@ -7,6 +7,7 @@ export type Product = {
   quantity: string;
   description: string;
   image: string;
+  complimentaryProduct?: string;
   price?: number | null;
   currency?: string;
   available?: boolean;
@@ -24,6 +25,37 @@ export const referencePerBoxPrices:Record<string,number>={
   "Lot P1":28,"Lot P2":28,"Lot P3":28,
 };
 
+const dropperPipetteImage = "/images/shop/dropper-pipettes.jpeg";
+
+export const dropperPipetteLots: ReadonlySet<string> = new Set([
+  "Lot A", "Lot B", "Lot C", "Lot D", "Lot E", "Lot F", "Lot P1", "Lot P2", "Lot P3",
+]);
+
+export const complimentaryPipetteProducts: Record<string, string> = {
+  "Lot A": "100 PCS 3ML Dropper Pipettes",
+  "Lot B": "100 PCS 3ML Dropper Pipettes",
+  "Lot C": "200 PCS 3ML Dropper Pipettes",
+  "Lot D": "300 PCS 3ML Dropper Pipettes",
+  "Lot E": "300 PCS 3ML Dropper Pipettes",
+  "Lot F": "400 PCS 3ML Dropper Pipettes",
+  "Lot P1": "3000 PCS 3ML Dropper Pipettes",
+  "Lot P2": "5000 PCS 3ML Dropper Pipettes",
+  "Lot P3": "5000 PCS 3ML Dropper Pipettes",
+};
+
+export const lotImages: Record<string, string> = {
+  "Lot A": dropperPipetteImage,
+  "Lot B": dropperPipetteImage,
+  "Lot C": dropperPipetteImage,
+  "Lot D": dropperPipetteImage,
+  "Lot E": dropperPipetteImage,
+  "Lot F": dropperPipetteImage,
+  "Lot H": "/images/shop/lot-h.png",
+  "Lot 2H": "/images/shop/lot-2h.png",
+  "Lot P1": dropperPipetteImage,
+  "Lot P2": dropperPipetteImage,
+  "Lot P3": dropperPipetteImage,
+};
 
 export const categories = [
   { name: "Factory Cases", slug: "factory-cases", summary: "Case quantities for dependable wholesale replenishment.", image: "/images/cases.svg", count: 6 },
@@ -40,6 +72,9 @@ const skids: Product[] = [{ slug: "lot-h", title: "Factory Skid — Lot H", lot:
 
 const pallets: Product[] = [1, 2, 3].map((n) => ({ slug: `lot-p${n}`, title: `Bulk Pallet${n > 1 ? "s" : ""} — Lot P${n}`, lot: `Lot P${n}`, category: "Bulk Pallets", quantity: `${n} Pallet${n > 1 ? "s" : ""}`, description: "Pallet-scale wholesale configuration. Confirm product specifications, pricing and availability with our team before ordering.", image: "/images/pallets.svg", price:referenceLotPrices[`Lot P${n}`], featured: n === 1 }));
 
-export const products = [...cases, ...skids, ...pallets];
+export const products = [...cases, ...skids, ...pallets].map((product) => ({
+  ...product,
+  complimentaryProduct: complimentaryPipetteProducts[product.lot],
+}));
 export const getProduct = (slug: string) => products.find((product) => product.slug === slug);
 export const getCategory = (slug: string) => categories.find((category) => category.slug === slug);

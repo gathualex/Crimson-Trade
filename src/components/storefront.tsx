@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, BadgeCheck, Headset, Menu, MessageCircle, Moon, Search, ShoppingBag, Sun, Truck, X } from "lucide-react";
-import { referenceLotPrices, referencePerBoxPrices, type Product } from "@/lib/catalog";
+import { dropperPipetteLots, referenceLotPrices, referencePerBoxPrices, type Product } from "@/lib/catalog";
 import type { PublicSiteSettings } from "@/lib/site-settings";
 import { readCart,setCart,useCart } from "@/lib/cart-store";
 
@@ -103,7 +103,7 @@ export function Footer({settings,year}:{settings:PublicSiteSettings;year:number}
   </footer>;
 }
 
-export function ProductCard({ product }: { product: Product }) { const price=product.price!==undefined&&product.price!==null?new Intl.NumberFormat("en-US",{style:"currency",currency:product.currency||"USD"}).format(product.price):"Request pricing";return <article className="product-card"><Link href={`/product/${product.slug}`} className="product-image"><span className="product-tag">{product.category}</span><Image src={product.image} width={700} height={460} alt={`Wholesale ${product.category.toLowerCase()} illustration`} /><span className="image-arrow"><ArrowRight size={18}/></span></Link><div className="product-info"><span className="eyebrow">{product.lot} · {product.quantity}</span><h3><Link href={`/product/${product.slug}`}>{product.title}</Link></h3><p>{product.salesEnabled?"Online purchase enabled":"Wholesale availability confirmed by inquiry."}</p><div className="product-bottom"><strong>{price}</strong><Link href={`/product/${product.slug}`}>View details <ArrowRight size={14}/></Link></div></div></article> }
+export function ProductCard({ product }: { product: Product }) { const price=product.price!==undefined&&product.price!==null?new Intl.NumberFormat("en-US",{style:"currency",currency:product.currency||"USD"}).format(product.price):"Request pricing";return <article className="product-card"><Link href={`/product/${product.slug}`} className="product-image"><span className="product-tag">{product.category}</span><Image src={product.image} width={700} height={460} alt={dropperPipetteLots.has(product.lot) ? "3 ml dropper pipettes" : `Wholesale ${product.category.toLowerCase()} illustration`} /><span className="image-arrow"><ArrowRight size={18}/></span></Link><div className="product-info"><span className="eyebrow">{product.lot} · {product.quantity}</span><h3><Link href={`/product/${product.slug}`}>{product.title}</Link></h3><p>{product.complimentaryProduct ? `Complimentary product: ${product.complimentaryProduct}` : product.salesEnabled ? "Online purchase enabled" : "Wholesale availability confirmed by inquiry."}</p><div className="product-bottom"><strong>{price}</strong><Link href={`/product/${product.slug}`}>View details <ArrowRight size={14}/></Link></div></div></article> }
 
 export function ProductGrid({ items }: { items: Product[] }) { return <div className="product-grid">{items.map((item) => <ProductCard key={item.slug} product={item}/>)}</div> }
 

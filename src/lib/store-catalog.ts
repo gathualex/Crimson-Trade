@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import { referenceLotPrices, type Product } from "@/lib/catalog";
+import { complimentaryPipetteProducts, dropperPipetteLots, lotImages, referenceLotPrices, type Product } from "@/lib/catalog";
 
 type ProductRow = {
   id: string;
@@ -30,20 +30,6 @@ function imageFallback(category: string) {
       : "/images/skids.svg";
 }
 
-const lotImages: Record<string, string> = {
-  "Lot A": "/images/shop/lot-a.png",
-  "Lot B": "/images/shop/lot-b.png",
-  "Lot C": "/images/shop/lot-c.png",
-  "Lot D": "/images/shop/lot-d.png",
-  "Lot E": "/images/shop/lot-e.png",
-  "Lot F": "/images/shop/lot-f.png",
-  "Lot H": "/images/shop/lot-h.png",
-  "Lot 2H": "/images/shop/lot-2h.png",
-  "Lot P1": "/images/shop/lot-p1.png",
-  "Lot P2": "/images/shop/lot-p2.png",
-  "Lot P3": "/images/shop/lot-p3.png",
-};
-
 function mapProduct(
   row: ProductRow,
   category: CategoryRow,
@@ -51,6 +37,7 @@ function mapProduct(
   available: boolean,
 ): Product {
   const isPlaceholder = !image || ["/images/cases.svg", "/images/skids.svg", "/images/pallets.svg"].includes(image);
+  const lotImage = lotImages[row.lotNumber];
   return {
     id: row.id,
     slug: row.slug,
@@ -59,7 +46,12 @@ function mapProduct(
     category: category.name,
     quantity: row.unitLabel,
     description: row.description,
-    image: isPlaceholder ? lotImages[row.lotNumber] || imageFallback(category.name) : image,
+    complimentaryProduct: complimentaryPipetteProducts[row.lotNumber],
+    image: dropperPipetteLots.has(row.lotNumber)
+      ? lotImage || imageFallback(category.name)
+      : isPlaceholder
+        ? lotImage || imageFallback(category.name)
+        : image,
     price: referenceLotPrices[row.lotNumber] ?? (row.price === null ? null : Number(row.price)),
     currency: row.currency,
     featured: row.featured,
