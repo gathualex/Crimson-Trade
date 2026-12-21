@@ -5,6 +5,7 @@ import { auth } from "@/auth";
 import { AccountActionForm } from "@/components/account-actions";
 import { AccountLoginForm, AccountSignOutButton } from "@/components/account-login-form";
 import { ProductReviewForm } from "@/components/product-review-form";
+import { CustomerOrderHistory, type CustomerOrder, type CustomerOrderItem } from "@/components/customer-order-history";
 import { ReviewSetupNotice } from "@/components/review-setup-notice";
 import { isProductReviewSchemaMissing, reviewEligibleOrderStatuses } from "@/lib/product-reviews";
 import { createClient } from "@/lib/supabase/server";
@@ -64,7 +65,7 @@ async function AccountContent() {
   const [ordersResult, linkedInquiriesResult, emailInquiriesResult, reviewsResult, productsResult] = await Promise.all([
     supabase
       .from("Order")
-      .select("id,orderNumber,status,total,currency,createdAt")
+      .select("id,orderNumber,status,subtotal,tax,shipping,total,currency,billingAddress,shippingAddress,deliveryInstructions,createdAt")
       .eq("userId", session.user.id)
       .order("createdAt", { ascending: false })
       .limit(10),
@@ -105,19 +106,50 @@ async function AccountContent() {
   if (productsResult.error) throw new Error(`Could not load reviewable products: ${productsResult.error.message}`);
 
   const orders = ordersResult.data;
+  const orderIds = orders.map((order) => order.id);
+  const customerOrderItemsResult = orderIds.length
+    ? await supabase
+      .from("OrderItem")
+      .select("id,orderId,lotNumber,productName,unitPrice,quantity,lineTotal")
+      .in("orderId", orderIds)
+    : { data: [], error: null };
+  if (customerOrderItemsResult.error) throw new Error(`Could not load your order items: ${customerOrderItemsResult.error.message}`);
+  const customerOrders: CustomerOrder[] = orders.map((order) => ({
+    id: order.id,
+    orderNumber: order.orderNumber,
+    status: order.status,
+    currency: order.currency,
+    subtotal: Number(order.subtotal),
+    tax: Number(order.tax),
+    shipping: Number(order.shipping),
+    total: Number(order.total),
+    billingAddress: (order.billingAddress ?? {}) as Record<string, string | null>,
+    shippingAddress: (order.shippingAddress ?? {}) as Record<string, string | null>,
+    deliveryInstructions: order.deliveryInstructions,
+    createdAt: order.createdAt,
+  }));
+  const customerOrderItems: CustomerOrderItem[] = (customerOrderItemsResult.data ?? []).map((item) => ({
+    id: item.id,
+    orderId: item.orderId,
+    lotNumber: item.lotNumber,
+    productName: item.productName,
+    quantity: item.quantity,
+    unitPrice: Number(item.unitPrice),
+    lineTotal: Number(item.lineTotal),
+  }));
   const reviewableOrderIds = orders
     .filter((order) => reviewEligibleOrderStatuses.includes(order.status))
     .map((order) => order.id);
-  const orderItemsResult = reviewableOrderIds.length
+  const reviewItemsResult = reviewableOrderIds.length
     ? await supabase
       .from("OrderItem")
       .select("productId")
       .in("orderId", reviewableOrderIds)
       .not("productId", "is", null)
     : { data: [], error: null };
-  if (orderItemsResult.error) throw new Error(`Could not load eligible review products: ${orderItemsResult.error.message}`);
+  if (reviewItemsResult.error) throw new Error(`Could not load eligible review products: ${reviewItemsResult.error.message}`);
 
-  const purchasedProductIds = new Set(orderItemsResult.data.map((item) => item.productId).filter(Boolean));
+  const purchasedProductIds = new Set(reviewItemsResult.data.map((item) => item.productId).filter(Boolean));
   const inquiriesById = new Map(
     [...linkedInquiriesResult.data, ...emailInquiriesResult.data].map((inquiry) => [inquiry.id, inquiry]),
   );
@@ -148,17 +180,7 @@ async function AccountContent() {
               <div><span className="eyebrow">YOUR PURCHASES</span><h2>Order history</h2></div>
               <span className="account-count">{orders.length}</span>
             </div>
-            {orders.length ? (
-              <div className="order-list">
-                {orders.map((order) => (
-                  <div key={order.id}>
-                    <span>{order.orderNumber}<small>{new Date(order.createdAt).toLocaleDateString()}</small></span>
-                    <b>{order.status}</b>
-                    <strong>{order.currency} {Number(order.total).toFixed(2)}</strong>
-                  </div>
-                ))}
-              </div>
-            ) : <p className="account-empty">No orders are associated with your account yet.</p>}
+            <CustomerOrderHistory orders={customerOrders} items={customerOrderItems} />
           </section>
 
           <section className="account-card account-activity-card">

@@ -105,6 +105,7 @@ CREATE TABLE "ProductReview" (
     "id" TEXT NOT NULL,
     "productId" TEXT NOT NULL,
     "userId" TEXT NOT NULL,
+    "reviewerName" TEXT,
     "rating" SMALLINT NOT NULL,
     "title" TEXT NOT NULL,
     "body" TEXT NOT NULL,
@@ -355,7 +356,7 @@ CREATE UNIQUE INDEX "Product_lotNumber_key" ON "Product"("lotNumber");
 CREATE INDEX "Product_categoryId_active_idx" ON "Product"("categoryId", "active");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "ProductReview_productId_userId_key" ON "ProductReview"("productId", "userId");
+DROP INDEX IF EXISTS "ProductReview_productId_userId_key";
 
 -- CreateIndex
 CREATE INDEX "ProductReview_status_createdAt_idx" ON "ProductReview"("status", "createdAt");
@@ -833,11 +834,11 @@ CREATE POLICY product_review_admin_manage ON public."ProductReview"
   WITH CHECK ((SELECT public.is_admin()));
 
 REVOKE ALL ON TABLE public."ProductReview" FROM anon, authenticated;
-GRANT SELECT (id, "productId", rating, title, body, status, "createdAt")
+GRANT SELECT (id, "productId", "reviewerName", rating, title, body, status, "createdAt")
   ON public."ProductReview" TO anon;
-GRANT SELECT (id, "productId", "userId", rating, title, body, status, "createdAt")
+GRANT SELECT (id, "productId", "userId", "reviewerName", rating, title, body, status, "createdAt")
   ON public."ProductReview" TO authenticated;
-GRANT INSERT (id, "productId", "userId", rating, title, body, status, "createdAt", "updatedAt")
+GRANT INSERT (id, "productId", "userId", "reviewerName", rating, title, body, status, "createdAt", "updatedAt")
   ON public."ProductReview" TO authenticated;
 GRANT UPDATE (status, "updatedAt")
   ON public."ProductReview" TO authenticated;

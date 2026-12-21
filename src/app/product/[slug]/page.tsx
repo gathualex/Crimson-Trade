@@ -38,24 +38,42 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const supabase = await createClient();
   const reviewsQuery = product.id
     ? supabase
-      .from("ProductReview")
-      .select("id,rating,title,body,createdAt")
-      .eq("productId", product.id)
-      .eq("status", "APPROVED")
-      .order("createdAt", { ascending: false })
-      .limit(30)
+        .from("ProductReview")
+        .select("id,reviewerName,rating,title,body,createdAt")
+        .eq("productId", product.id)
+        .eq("status", "APPROVED")
+        .order("createdAt", { ascending: false })
+        .limit(30)
     : null;
   const reviewsResult = reviewsQuery
     ? await reviewsQuery
     : { data: [], error: null };
-  const reviewsUnavailable = isProductReviewSchemaMissing(reviewsResult.error);
-  if (reviewsResult.error && !reviewsUnavailable) {
-    throw new Error(`Could not load product reviews: ${reviewsResult.error.message}`);
+  type ReviewQueryRow = {id:string;reviewerName?:string|null;rating:number;title:string;body:string;createdAt:string};
+  type ReviewQueryResult = {data:ReviewQueryRow[]|null;error:{code?:string;message?:string}|null};
+  let publicReviewsResult: ReviewQueryResult = reviewsResult as ReviewQueryResult;
+  if (reviewsResult.error?.code === "42703" || reviewsResult.error?.message?.includes("reviewerName")) {
+    publicReviewsResult = reviewsQuery
+      ? await supabase
+          .from("ProductReview")
+          .select("id,rating,title,body,createdAt")
+          .eq("productId", product.id!)
+          .eq("status", "APPROVED")
+          .order("createdAt", { ascending: false })
+          .limit(30)
+          .then((result)=>({...result,data:result.data?.map((review)=>({...review,reviewerName:null}))??null}))
+      : { data: [], error: null };
+  }
+  const reviewsUnavailable = isProductReviewSchemaMissing(publicReviewsResult.error);
+  if (publicReviewsResult.error && !reviewsUnavailable) {
+    throw new Error(`Could not load product reviews: ${publicReviewsResult.error.message}`);
   }
   if (reviewsUnavailable) {
-    console.error("Product reviews are unavailable because their database table is missing.", reviewsResult.error?.message);
+    console.error("Product reviews are unavailable because their database table is missing.", publicReviewsResult.error?.message);
   }
-  const reviews = reviewsResult.data ?? [];
+  const reviews = (publicReviewsResult.data ?? []).map((review) => ({
+    ...review,
+    reviewerName: "reviewerName" in review ? review.reviewerName as string|null : null,
+  }));
   const averageRating = reviews.length
     ? reviews.reduce((total, review) => total + review.rating, 0) / reviews.length
     : 0;
@@ -156,7 +174,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                 <RatingStars rating={review.rating} />
                 <h3>{review.title}</h3>
                 <p>{review.body}</p>
-                <small>Customer · {new Date(review.createdAt).toLocaleDateString()}</small>
+                <small>{review.reviewerName || "Customer"} · {new Date(review.createdAt).toLocaleDateString()}</small>
               </article>
             ))}
           </div>

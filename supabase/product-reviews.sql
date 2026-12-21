@@ -10,6 +10,7 @@ CREATE TABLE IF NOT EXISTS public."ProductReview" (
   "id" TEXT NOT NULL,
   "productId" TEXT NOT NULL,
   "userId" TEXT NOT NULL,
+  "reviewerName" TEXT,
   "rating" SMALLINT NOT NULL,
   "title" TEXT NOT NULL,
   "body" TEXT NOT NULL,
@@ -26,6 +27,11 @@ CREATE TABLE IF NOT EXISTS public."ProductReview" (
   CONSTRAINT "ProductReview_body_check" CHECK (char_length(btrim("body")) BETWEEN 10 AND 2000)
 );
 
+ALTER TABLE public."ProductReview"
+  ADD COLUMN IF NOT EXISTS "reviewerName" TEXT;
+
+DROP INDEX IF EXISTS "ProductReview_productId_userId_key";
+
 CREATE UNIQUE INDEX IF NOT EXISTS "ProductReview_productId_userId_key"
   ON public."ProductReview"("productId", "userId");
 CREATE INDEX IF NOT EXISTS "ProductReview_status_createdAt_idx"
@@ -36,11 +42,11 @@ CREATE INDEX IF NOT EXISTS "ProductReview_userId_createdAt_idx"
 ALTER TABLE public."ProductReview" ENABLE ROW LEVEL SECURITY;
 
 REVOKE ALL ON TABLE public."ProductReview" FROM anon, authenticated;
-GRANT SELECT (id, "productId", rating, title, body, status, "createdAt")
+GRANT SELECT (id, "productId", "reviewerName", rating, title, body, status, "createdAt")
   ON public."ProductReview" TO anon;
-GRANT SELECT (id, "productId", "userId", rating, title, body, status, "createdAt")
+GRANT SELECT (id, "productId", "userId", "reviewerName", rating, title, body, status, "createdAt")
   ON public."ProductReview" TO authenticated;
-GRANT INSERT (id, "productId", "userId", rating, title, body, status, "createdAt", "updatedAt")
+GRANT INSERT (id, "productId", "userId", "reviewerName", rating, title, body, status, "createdAt", "updatedAt")
   ON public."ProductReview" TO authenticated;
 GRANT UPDATE (status, "updatedAt")
   ON public."ProductReview" TO authenticated;

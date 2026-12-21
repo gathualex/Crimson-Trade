@@ -60,8 +60,13 @@ export function Header({companyName,whatsappNumber="254717779147"}:{companyName:
       <div className="wrap business-strip-inner">
         <strong>CRIMSONTRENDZ</strong>
         <a href={`https://wa.me/${whatsappNumber.replace(/\D/g,"")}`} target="_blank" rel="noreferrer">
-          <span className="business-strip-dot" aria-hidden="true" />
-          WhatsApp Business: {formatWhatsAppNumber(whatsappNumber)}
+          <svg className="business-strip-whatsapp-icon" viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M16 3A13 13 0 0 0 5.1 22.2L3 29l7-2.1A13 13 0 1 0 16 3Z" fill="currentColor" />
+            <path d="M12.2 9.2c-.4-.9-.8-.9-1.2-.9h-1c-.3 0-.8.1-1.2.6-.4.5-1.6 1.6-1.6 3.8s1.6 4.4 1.8 4.7c.2.3 3.2 5 7.9 6.8 3.9 1.5 4.7 1.2 5.5 1.1.8-.1 2.6-1.1 3-2.1.4-1 .4-1.9.3-2.1-.1-.2-.4-.3-.9-.6-.5-.2-2.6-1.3-3-1.4-.4-.1-.7-.2-1 .2-.3.4-1.2 1.4-1.5 1.7-.3.3-.6.3-1.1.1-1.3-.5-2.5-1.3-3.5-2.4-.9-.9-1.7-2.1-1.9-2.5-.2-.5 0-.7.2-.9.2-.2.5-.6.7-.8.2-.3.3-.5.4-.8.2-.3.1-.6 0-.8-.1-.2-1-2.5-1.8-3.7Z" fill="#45d84e" />
+          </svg>
+          <span className="business-strip-whatsapp">
+            <span className="business-strip-whatsapp-number">{formatWhatsAppNumber(whatsappNumber)}</span>
+          </span>
         </a>
       </div>
     </div>
