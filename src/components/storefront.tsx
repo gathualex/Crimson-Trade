@@ -8,12 +8,7 @@ import { dropperPipetteImage, dropperPipetteLots, type Product } from "@/lib/cat
 import type { PublicSiteSettings } from "@/lib/site-settings";
 import { readCart,setCart,useCart } from "@/lib/cart-store";
 
-function formatWhatsAppNumber(number:string){
-  const digits=number.replace(/\D/g,"");
-  return digits.startsWith("254")&&digits.length===12?`+254 ${digits.slice(3,6)} ${digits.slice(6,9)} ${digits.slice(9)}`:number;
-}
-
-export function Header({companyName,whatsappNumber="254717779147"}:{companyName:string;whatsappNumber?:string}) {
+export function Header({companyName,whatsappNumber="254717779147",signedInUser}:{companyName:string;whatsappNumber?:string;signedInUser?:string}) {
   const [open, setOpen] = useState(false);
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const cartCount=useCart().reduce((total,item)=>total+item.quantity,0);
@@ -49,24 +44,22 @@ export function Header({companyName,whatsappNumber="254717779147"}:{companyName:
 
   return <>
     <header className="site-header"><div className="wrap header-inner">
-      <Link href="/" className="wordmark" aria-label={`${companyName} home`}><span className="mark">C</span><span>{companyName.toUpperCase().split(" ")[0]} <b>{companyName.toUpperCase().split(" ").slice(1).join(" ")}</b><small>WHOLESALE DISTRIBUTION</small></span></Link>
+      <Link href="/" className="wordmark" aria-label="Hot Deals Minoxidil home"><Image className="wordmark-logo" src="/images/hot-deals-minoxidil-logo.png" width={56} height={56} alt="" /><span>Hot Deals Minoxidil</span></Link>
       <nav className={open ? "nav-links nav-open" : "nav-links"}>
         <Link href="/">Home</Link><Link href="/shop">Shop</Link><Link href="/shipping">Shipping</Link><Link href="/contact-us">Contact Us</Link>
         <div className="nav-mobile"><Link href="/my-account">My account</Link><Link href="/cart">Cart</Link></div>
       </nav>
-      <div className="header-actions"><button type="button" className="theme-toggle" onClick={toggleTheme} aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`} aria-pressed={theme === "dark"} title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}>{theme === "dark" ? <Sun size={17}/> : <Moon size={17}/>}</button><Link className="icon-link" href="/my-account" aria-label="My account">Account</Link><Link className="cart-link" href="/cart" aria-label={`Cart (${cartCount})`}><span className="cart-count-icon"><ShoppingBag size={17}/><span className="cart-count-badge">{cartCount}</span></span> Cart</Link><button className="menu-toggle" onClick={() => setOpen(!open)} aria-label="Toggle menu">{open ? <X/> : <Menu/>}</button></div>
+      <div className="header-actions"><button type="button" className="theme-toggle" onClick={toggleTheme} aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`} aria-pressed={theme === "dark"} title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}>{theme === "dark" ? <Sun size={17}/> : <Moon size={17}/>}</button><Link className={signedInUser?"header-user-link":"icon-link"} href="/my-account" aria-label={signedInUser?`Signed in as ${signedInUser}`:"My account"}>{signedInUser?<><small>Signed in</small><b>{signedInUser}</b></>: "Account"}</Link><Link className="cart-link" href="/cart" aria-label={`Cart (${cartCount})`}><span className="cart-count-icon"><ShoppingBag size={17}/><span className="cart-count-badge">{cartCount}</span></span> Cart</Link><button className="menu-toggle" onClick={() => setOpen(!open)} aria-label="Toggle menu">{open ? <X/> : <Menu/>}</button></div>
     </div></header>
     <div className="business-strip">
       <div className="wrap business-strip-inner">
         <strong>CRIMSONTRENDZ</strong>
-        <a href={`https://wa.me/${whatsappNumber.replace(/\D/g,"")}`} target="_blank" rel="noreferrer">
+        <a className="business-strip-whatsapp-link" href={`https://wa.me/${whatsappNumber.replace(/\D/g,"")}`} target="_blank" rel="noreferrer">
           <svg className="business-strip-whatsapp-icon" viewBox="0 0 32 32" aria-hidden="true">
             <path d="M16 3A13 13 0 0 0 5.1 22.2L3 29l7-2.1A13 13 0 1 0 16 3Z" fill="currentColor" />
             <path d="M12.2 9.2c-.4-.9-.8-.9-1.2-.9h-1c-.3 0-.8.1-1.2.6-.4.5-1.6 1.6-1.6 3.8s1.6 4.4 1.8 4.7c.2.3 3.2 5 7.9 6.8 3.9 1.5 4.7 1.2 5.5 1.1.8-.1 2.6-1.1 3-2.1.4-1 .4-1.9.3-2.1-.1-.2-.4-.3-.9-.6-.5-.2-2.6-1.3-3-1.4-.4-.1-.7-.2-1 .2-.3.4-1.2 1.4-1.5 1.7-.3.3-.6.3-1.1.1-1.3-.5-2.5-1.3-3.5-2.4-.9-.9-1.7-2.1-1.9-2.5-.2-.5 0-.7.2-.9.2-.2.5-.6.7-.8.2-.3.3-.5.4-.8.2-.3.1-.6 0-.8-.1-.2-1-2.5-1.8-3.7Z" fill="#45d84e" />
           </svg>
-          <span className="business-strip-whatsapp">
-            <span className="business-strip-whatsapp-number">{formatWhatsAppNumber(whatsappNumber)}</span>
-          </span>
+          <span>WhatsApp us</span>
         </a>
       </div>
     </div>
@@ -101,8 +94,11 @@ export function Footer({settings,year}:{settings:PublicSiteSettings;year:number}
     </div>
     <div className="wrap footer-bottom">
       <span>© {year} {settings.companyName}. All rights reserved.</span>
-      <a href={`https://wa.me/${settings.whatsappNumber.replace(/\D/g,"")}`} target="_blank" rel="noreferrer">
-        WhatsApp Business: {formatWhatsAppNumber(settings.whatsappNumber)}
+      <a className="footer-whatsapp-link" href={`https://wa.me/${settings.whatsappNumber.replace(/\D/g,"")}`} target="_blank" rel="noreferrer" aria-label="Contact us on WhatsApp">
+        <svg className="business-strip-whatsapp-icon" viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M16 3A13 13 0 0 0 5.1 22.2L3 29l7-2.1A13 13 0 1 0 16 3Z" fill="currentColor" />
+          <path d="M12.2 9.2c-.4-.9-.8-.9-1.2-.9h-1c-.3 0-.8.1-1.2.6-.4.5-1.6 1.6-1.6 3.8s1.6 4.4 1.8 4.7c.2.3 3.2 5 7.9 6.8 3.9 1.5 4.7 1.2 5.5 1.1.8-.1 2.6-1.1 3-2.1.4-1 .4-1.9.3-2.1-.1-.2-.4-.3-.9-.6-.5-.2-2.6-1.3-3-1.4-.4-.1-.7-.2-1 .2-.3.4-1.2 1.4-1.5 1.7-.3.3-.6.3-1.1.1-1.3-.5-2.5-1.3-3.5-2.4-.9-.9-1.7-2.1-1.9-2.5-.2-.5 0-.7.2-.9.2-.2.5-.6.7-.8.2-.3.3-.5.4-.8.2-.3.1-.6 0-.8-.1-.2-1-2.5-1.8-3.7Z" fill="#45d84e" />
+        </svg>
       </a>
     </div>
   </footer>;

@@ -5,6 +5,7 @@ import "./globals.css";
 import { Footer, Header, HelpButton } from "@/components/storefront";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { getPublicSiteSettings } from "@/lib/site-settings";
+import { auth } from "@/auth";
 
 export const metadata: Metadata = {
   title: { default: "CrimsonTrendz | Wholesale Distribution", template: "%s | CrimsonTrendz" },
@@ -21,11 +22,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
 }
 
 async function RequestAwareSite({children}:{children:React.ReactNode}) {
-  const [settings,cookieStore]=await Promise.all([getPublicSiteSettings(),cookies()]);
+  const [settings,cookieStore,session]=await Promise.all([getPublicSiteSettings(),cookies(),auth()]);
   const storedLanguage=cookieStore.get("crimson-trade-language")?.value;
   const language=storedLanguage==="sw"||storedLanguage==="ar"?storedLanguage:"en";
   return <div className="site-locale-root" lang={language} dir={language==="ar"?"rtl":"ltr"} data-language-pending={language==="en"?undefined:"true"}>
     <div className="language-boot-screen" role="status" aria-label={language==="sw"?"Inapakia tovuti":language==="ar"?"جارٍ تحميل الموقع":"Loading website"}><span className="language-loader-spinner"/></div>
-    <div className="site-locale-content"><Header companyName={settings.companyName} whatsappNumber={settings.whatsappNumber}/><main>{children}</main><Footer settings={settings} year={2026}/><LanguageSwitcher/><HelpButton number={settings.whatsappNumber} message={settings.whatsappMessage}/></div>
+    <div className="site-locale-content"><Header companyName={settings.companyName} whatsappNumber={settings.whatsappNumber} signedInUser={session?.user.name || session?.user.email}/><main>{children}</main><Footer settings={settings} year={2026}/><LanguageSwitcher/><HelpButton number={settings.whatsappNumber} message={settings.whatsappMessage}/></div>
   </div>;
 }
