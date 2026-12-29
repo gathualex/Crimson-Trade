@@ -6,6 +6,7 @@ import { isProductReviewSchemaMissing } from "../src/lib/product-reviews";
 import { allowRequest } from "../src/lib/rate-limit";
 import { getSafeRedirectPath } from "../src/lib/safe-redirect";
 import { isStripePaymentsEnabled } from "../src/lib/payments/stripe";
+import { translateSiteText } from "../src/lib/site-translations";
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -41,6 +42,19 @@ describe("payment processing switch", () => {
     expect(isStripePaymentsEnabled()).toBe(false);
     vi.stubEnv("PAYMENT_PROCESSING_ENABLED", "true");
     expect(isStripePaymentsEnabled()).toBe(true);
+  });
+});
+
+describe("product authenticity guide translations", () => {
+  it("translates guide titles and safety notes", () => {
+    expect(translateSiteText("A Comprehensive Guide to Identifying Fake Kirkland Minoxidil", "sw"))
+      .toBe("Mwongozo Kamili wa Kutambua Kirkland Minoxidil Bandia");
+    expect(translateSiteText("How to buy more safely", "ar"))
+      .toBe("كيفية الشراء بأمان أكبر");
+    expect(translateSiteText("The source article says some listings appear similar to genuine products and refers to older package designs. Listing photos and packaging differences are not reliable proof of contents or authenticity.", "ar"))
+      .toContain("القوائم");
+    expect(translateSiteText("Do not use a crystallization, smell, colour, or skin test to decide whether to apply a questionable product. Keep it in its original packaging and ask the seller, manufacturer, pharmacist, or local product-safety authority to advise you.", "sw"))
+      .toContain("Usitumie");
   });
 });
 
