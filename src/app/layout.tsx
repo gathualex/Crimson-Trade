@@ -6,6 +6,7 @@ import { Footer, Header, HelpButton } from "@/components/storefront";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { getPublicSiteSettings } from "@/lib/site-settings";
 import { auth } from "@/auth";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 
 export const metadata: Metadata = {
   title: { default: "CrimsonTrendz | Wholesale Distribution", template: "%s | CrimsonTrendz" },
@@ -18,6 +19,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <Suspense fallback={<div className="language-route-fallback" role="status" aria-label="Loading website"><span className="language-loader-spinner"/></div>}>
       <RequestAwareSite>{children}</RequestAwareSite>
     </Suspense>
+    <SpeedInsights />
   </body></html>;
 }
 

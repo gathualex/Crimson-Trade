@@ -51,6 +51,8 @@ describe("product authenticity guide translations", () => {
       .toBe("Mwongozo Kamili wa Kutambua Kirkland Minoxidil Bandia");
     expect(translateSiteText("How to buy more safely", "ar"))
       .toBe("كيفية الشراء بأمان أكبر");
+    expect(translateSiteText("The source article says some listings appear similar to genuine products and refers to older package designs. Listing photos and packaging differences are not reliable proof of contents or authenticity.", "ar"))
+      .toContain("القوائم");
     expect(translateSiteText("Do not use a crystallization, smell, colour, or skin test to decide whether to apply a questionable product. Keep it in its original packaging and ask the seller, manufacturer, pharmacist, or local product-safety authority to advise you.", "sw"))
       .toContain("Usitumie");
   });
